@@ -58,6 +58,9 @@ jobs:
 
       - name: Tests with coverage gate
         run: npm run test:coverage
+        env:
+          # Enables the live Discord reception test (D24); skipped when empty.
+          DISCORD_BUG_REPORT_WEBHOOK: ${{ secrets.DISCORD_BUG_REPORT_WEBHOOK }}
 
       # Paths of uses: steps are relative to the workspace, not working-directory.
       - name: Upload coverage report
