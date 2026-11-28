@@ -27,5 +27,10 @@ export default defineConfig([
       "no-unused-vars": ["error", { varsIgnorePattern: "^[A-Z_]" }],
     },
   },
+  {
+    // Live tests read their secrets from the environment (D24).
+    files: ["**/*.live.test.js"],
+    languageOptions: { globals: globals.node },
+  },
   prettier,
 ]);

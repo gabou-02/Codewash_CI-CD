@@ -2,5 +2,7 @@ node_modules/
 dist/
 release/
 coverage/
+# Holds the Discord webhook URL: never commit it (see RUNBOOK.md).
+CodeWashGame/public/bug-report.config.json
 
 *.log

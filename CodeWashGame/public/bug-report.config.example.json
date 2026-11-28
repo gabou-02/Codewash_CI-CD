@@ -1,0 +1,5 @@
+{
+  "webhookUrl": "https://discord.com/api/webhooks/<id>/<token>",
+  "contactName": "Codewash Discord, #bug_report",
+  "maxAttachmentMB": 8
+}
