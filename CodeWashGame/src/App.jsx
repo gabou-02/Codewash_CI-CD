@@ -72,6 +72,8 @@ import {
   isAchievementUnlocked,
 } from "./utils/achievementUtils";
 import { useTranslation } from "./i18n/context";
+import { captureScreenshot, capturesWindow } from "./bugReport/screenshot";
+import packageJson from "../package.json";
 import {
   getStorageKey,
   loadSkills,
@@ -95,7 +97,7 @@ const MIN_SPOKEN_TEXT_LENGTH = 2;
 const BOSS_HEALING_ANIMATION_DURATION = 600;
 
 const App = () => {
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
   const [currentProfile, setCurrentProfile] = useState(() =>
     localStorage.getItem("currentProfile_v1")
       ? parseInt(localStorage.getItem("currentProfile_v1"))
@@ -131,6 +133,7 @@ const App = () => {
   const [isCosmeticsOpen, setIsCosmeticsOpen] = useState(false);
   const [isResetOpen, setIsResetOpen] = useState(false);
   const [isBugReportOpen, setIsBugReportOpen] = useState(false);
+  const [bugScreenshot, setBugScreenshot] = useState(null);
   const [isListening, setIsListening] = useState(false);
   const [spokenText, setSpokenText] = useState("");
   const [damageNumbers, setDamageNumbers] = useState([]);
@@ -1294,6 +1297,14 @@ const App = () => {
       <BugReportModal
         isOpen={isBugReportOpen}
         onClose={() => setIsBugReportOpen(false)}
+        screenshot={bugScreenshot}
+        context={{
+          appVersion: packageJson.version,
+          language,
+          theme: activeTheme,
+          profile: currentProfile,
+          profileName: profileNames[currentProfile] ?? null,
+        }}
       />
 
       {/* Top Right Buttons */}
@@ -1348,8 +1359,16 @@ const App = () => {
           setIsMenuOpen(false);
           setIsCosmeticsOpen(false);
           setIsSettingsOpen(false);
-          setIsBugReportOpen(true);
           playClick();
+          // Capture first, so the screenshot shows the game, not the form.
+          // The form gets the capture as a promise. A window capture (exe)
+          // is fast but would photograph the form, so it runs first; the DOM
+          // capture (browser) takes seconds and leaves the form out, so the
+          // form opens at once.
+          const shot = captureScreenshot();
+          setBugScreenshot(shot);
+          if (capturesWindow()) shot.then(() => setIsBugReportOpen(true));
+          else setIsBugReportOpen(true);
         }}
         className="absolute z-40 bg-stone-800/90 text-white p-3 rounded-lg border-2 border-stone-600 hover:bg-stone-700 transition-all shadow-lg"
         style={{ bottom: "24px", right: "24px" }}

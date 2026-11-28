@@ -72,5 +72,35 @@
       "action": "Résoudre !",
       "task": "Déchiffre la séquence pour débloquer des mécanismes anciens et des trésors cachés !"
     }
+  },
+  "bugReport": {
+    "title": "Signaler un bug",
+    "intro": "Explique-nous ce qui s'est passé. Le jeu ajoute ses logs, ta sauvegarde et une capture d'écran pour qu'on corrige plus vite.",
+    "recipient": "Ce rapport sera envoyé à {{contact}}.",
+    "noConfig": "Aucune destination n'est configurée pour les rapports. Tu peux quand même télécharger le rapport et envoyer le fichier toi-même.",
+    "description": "Que s'est-il passé ? (obligatoire)",
+    "descriptionPlaceholder": "Exemple : le jeu s'est figé quand j'ai gagné le combat de maths.",
+    "descriptionRequired": "Décris le bug avant d'envoyer.",
+    "steps": "Comment le refaire apparaître ?",
+    "stepsPlaceholder": "1. Ouvrir la carte maths  2. ...",
+    "contact": "Ton email ou ton nom (facultatif)",
+    "include": "Joindre automatiquement",
+    "includeLogs": "Logs d'erreurs",
+    "includeGameFiles": "Sauvegarde",
+    "includeScreenshot": "Capture d'écran",
+    "screenshotAlt": "Capture d'écran du jeu",
+    "screenshotPending": "(capture en cours...)",
+    "noScreenshot": "Aucune capture d'écran n'a pu être prise.",
+    "attachments": "Ajouter des fichiers (captures, sauvegardes...)",
+    "attachmentsHint": "{{count}} fichiers maximum, {{max}} Mo chacun.",
+    "removeAttachment": "Retirer {{name}}",
+    "tooLarge": "{{name}} dépasse {{max}} Mo et n'a pas été ajouté.",
+    "tooMany": "{{name}} n'a pas été ajouté : {{count}} fichiers maximum.",
+    "send": "Envoyer",
+    "sending": "Envoi...",
+    "download": "Télécharger le rapport",
+    "sent": "Merci ! Le rapport {{id}} a bien été reçu.",
+    "error": "Le rapport n'a pas pu être envoyé ({{error}}). Télécharge-le et envoie le fichier toi-même.",
+    "close": "Fermer"
   }
 }
