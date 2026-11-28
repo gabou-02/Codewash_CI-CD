@@ -6,10 +6,10 @@ Tags per item: effort (hours / days / week+) and status (open / in progress / do
 
 ## 1. Map
 
-Kids RPG: React 19 + Vite, packaged for Windows with Electron (plain 1280x720
-window, no IPC).
+Kids RPG: React 19 + Vite, packaged for Windows with Electron (1280x720
+window; one preload exposing two IPC calls for bug reports, D24).
 
-Updated 2026-11-27. Dashed nodes are the layers extracted since the baseline;
+Updated 2026-11-28. Dashed nodes are the layers extracted since the baseline;
 everything solid is still as received. `src/theme/` arrives with PR #6.
 
 ```mermaid
@@ -30,14 +30,18 @@ graph TD
     DRAWERS -.-> I18N
     DRAWERS -.-> THEME
     THEME -.-> DATA
+    APP -.-> BUG
+    MAIN -.-> BUG
+    BUG -.->|webhook, HTTPS| DISCORD[(Discord<br>#bug_report)]
 
     subgraph extracted [Extracted, tested, injectable]
         I18N["src/i18n/<br>translator · catalogs · storage<br>context · I18nProvider"]
         THEME["src/theme/<br>resolveTheme"]
+        BUG["src/bugReport/<br>config · logCollector · gameFiles<br>screenshot · buildReport · discord"]
     end
 
     classDef new stroke-dasharray: 5 5
-    class I18N,THEME,extracted new
+    class I18N,THEME,BUG,extracted new
 ```
 
 Where the state and the I/O live:
@@ -50,6 +54,9 @@ Where the state and the I/O live:
 | Theme resolution   | `src/theme/resolveTheme.js`, pure, merges over a default theme                              | extracted (PR #6)      |
 | Audio              | `new Audio` in 11 places, plus `soundManager.js`                                            | as received (D01, D06) |
 | Microphone         | Google cloud API, no keys, no fallback                                                      | as received (D21)      |
+| Bug reports        | `src/bugReport/discord.js`, the only network call we added: POST to a Discord webhook       | new (D24, D39)         |
+| Console logs       | wrapped once by `src/bugReport/logCollector.js` (`main.jsx`), kept in memory for reports    | new (D24)              |
+| Electron IPC       | `electron/preload.cjs`: bug report config and window capture, nothing else                  | new (D24, D40)         |
 | Randomness, timers | `Math.random` x34 and `setTimeout` x28, reached as globals                                  | as received (D06, D16) |
 
 The two extracted layers follow the policy the subject asks for: I/O isolated
@@ -93,6 +100,7 @@ Dated, so every claim of progress can be checked against a commit.
 | 2026-11-25 | Prettier + five CI gates (D33)                       | 49.5 %           | whole tree formatted; global thresholds ratcheted 14 % -> 49 %   |
 | 2026-11-27 | theme assets under test (D11)                        | 49.6 %           | 101 -> 133 tests; `SafeImage.jsx` 0 % -> 100 %                   |
 | 2026-11-27 | D02 fix + profile loading extracted, merged with D11 | 53.4 %           | 159 tests; `src/profile/` at 100 %; `App.jsx` 1840 -> 1658 lines |
+| 2026-11-28 | Bug reporting (D24)                                  | 64.5 %           | 280 tests; `src/bugReport/` at 100 %; global thresholds -> 64 %  |
 
 ## 3. Fix first (P1)
 
@@ -162,7 +170,9 @@ Dated, so every claim of progress can be checked against a commit.
 - **D23 · Window too small** : fixed 720p, no scroll, content ~900+ px; battle panel off
   screen. (days, open)
 - **D24 · Bug Report button is a stub** : "Whoa... That sucks...", no form, no close button.
-  This is the Bug Reporting mission. (days, open)
+  This is the Bug Reporting mission. (days, done: form, logs, saves, screenshot and
+  file attachments posted to the `#bug_report` Discord channel, webhook in
+  `bug-report.config.json`, live reception test, see `docs/adr/0002-bug-report-transport.md`)
 - **D25 · Fragile build** : undocumented rolldown-vite alias, Windows-only target, 162 MB of
   .wav in the exe. The CI also ran Node 20 while the toolchain needs newer (fixed:
   workflows pin Node 24 and `engines` mirrors jsdom's range, `^22.22.2 || ^24.15.0 ||
@@ -218,14 +228,23 @@ add `.npmrc`with`engine-strict=true` to make it block). (days, open)
   manual run would have failed before producing the exe. Found while writing the
   changelog, never observed in a run. (hours, done: both paths point into
   `CodeWashGame/`; to confirm with one manual run of the workflow)
+- **D39 · Discord webhook URL ships in the exe** · `bug-report.config.json`, written
+  by `build-exe.yml` : introduced by D24, accepted knowingly (no backend to hide it
+  behind, see `docs/adr/0002-bug-report-transport.md`). Whoever extracts it can post
+  in `#bug_report` only; mentions are disabled. Fix if abused: revoke and recreate the
+  webhook; for good: a small relay server holding the URL. (hours, open)
+- **D40 · Bug reporting untested in the exe** · `electron/preload.cjs`, `main.cjs` :
+  the preload bridge, `capturePage` and the config placed next to the exe have only
+  run in a browser (the CI and the live test do not start Electron). (hours, open:
+  one manual run of the exe closes it)
 
 ## 6. Risk matrix
 
-|                   | Low likelihood     | Medium                                           | High                    |
-| ----------------- | ------------------ | ------------------------------------------------ | ----------------------- |
-| **High impact**   | D21                | D02, D04, D13                                    | D01, D05, D06, D07, D08 |
-| **Medium impact** | D17, D30           | D11, D12, D14, D16, D18, D22, D23, D24, D25, D26 | D03, D09, D10, D33, D37 |
-| **Low impact**    | D19, D27, D31, D34 | D20, D28, D29, D32                               | D15, D35, D36           |
+|                   | Low likelihood     | Medium                                                | High                    |
+| ----------------- | ------------------ | ----------------------------------------------------- | ----------------------- |
+| **High impact**   | D21                | D02, D04, D13                                         | D01, D05, D06, D07, D08 |
+| **Medium impact** | D17, D30           | D11, D12, D14, D16, D18, D22, D23, D24, D25, D26, D40 | D03, D09, D10, D33, D37 |
+| **Low impact**    | D19, D27, D31, D34 | D20, D28, D29, D32, D39                               | D15, D35, D36           |
 
 ## 7. Attack plan
 

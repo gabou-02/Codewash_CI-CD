@@ -114,9 +114,15 @@ effects.
 
 ## Reporting a bug
 
-The bug button, bottom right, is **not functional yet** (`D24`). Until it is,
-follow the "Collecting a useful report" section of `RUNBOOK.md`: what happened,
-which profile, a screenshot, and the console output.
+Click the bug button, bottom right. Describe what happened and, if you can, how
+to make it happen again, then click **Send**. The game adds its error logs,
+your save data and a screenshot of the screen as it was when you clicked the
+button. You can untick any of them, and add your own files (screenshots,
+saves) with **Add files**.
+
+If the report cannot be sent, click **Download the report** and send the file
+to whoever looks after the game. Setting up where reports go is described in
+`RUNBOOK.md`.
 
 ## Resetting a profile
 

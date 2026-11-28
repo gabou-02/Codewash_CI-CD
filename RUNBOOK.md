@@ -104,15 +104,51 @@ machine's display scaling may be above 100 %; lowering it gives more room.
 
 ## Collecting a useful report
 
-The bug report button in the game is still a stub, `D24`, so do it by hand. A
-report that gets fixed quickly contains:
+Use the bug button, bottom right of the main menu. It attaches the console
+logs, every save entry, a screenshot of the game and the environment (version,
+theme, language, profile) on its own. Ask the reporter to write what the child
+was doing, in one sentence, and how to make it happen again.
 
-- What the child was doing, in one sentence.
-- The profile slot (1, 2 or 3) and the mini-game.
-- A screenshot of the whole window.
-- The red text from the **Console** tab.
-- The contents of the `heroSkills_v23_p*` entry for that profile.
-- The game version.
+### Where reports go
+
+Each report is a message in the `#bug_report` channel of the Codewash Discord
+server, with the screenshot shown and the files attached. Open `report.json`
+first: it lists every other file and what it contains.
+
+The destination is the webhook in `bug-report.config.json`:
+
+```json
+{
+  "webhookUrl": "https://discord.com/api/webhooks/<id>/<token>",
+  "contactName": "Codewash Discord, #bug_report",
+  "maxAttachmentMB": 8
+}
+```
+
+- **Get a webhook URL**: in Discord, `#bug_report` > Edit Channel >
+  Integrations > Webhooks > New Webhook > Copy Webhook URL.
+- **Development**: copy `CodeWashGame/public/bug-report.config.example.json`
+  to `bug-report.config.json` in the same folder and paste the URL. That file
+  is git-ignored: **never commit the URL**, the repository is public.
+- **Packaged `.exe`**: `build-exe.yml` writes the config from the
+  `DISCORD_BUG_REPORT_WEBHOOK` repository secret. To change the destination without a
+  rebuild, put a `bug-report.config.json` next to the `.exe`.
+- **Webhook abused or leaked**: delete it in Discord, create a new one, update
+  the secret and any config file.
+
+### Checking reception
+
+```sh
+cd CodeWashGame
+DISCORD_BUG_REPORT_WEBHOOK="https://discord.com/api/webhooks/..." npx vitest run src/bugReport/discord.live.test.js
+```
+
+It posts a test report, reads it back from Discord, then deletes it.
+
+### When sending fails
+
+The form shows the error and offers **Download the report**: one JSON file with
+everything inside (attachments in base64). Ask the reporter to send that file.
 
 ## Who to call
 
