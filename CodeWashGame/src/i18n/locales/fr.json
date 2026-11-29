@@ -293,5 +293,15 @@
       "bad_response": "Le serveur de questions a envoyé une réponse inattendue. Réessaie plus tard."
     },
     "questionsInEnglish": "Les questions sont en anglais."
+  },
+  "game": {
+    "title": "Level Up !",
+    "levelReached": "NIVEAU {{level}} ATTEINT !",
+    "unlocked": "Débloqué",
+    "youDied": "TU ES MORT",
+    "levelLost": "Niveau -1",
+    "rest": "Prends un moment pour te reposer...",
+    "levelRestored": "NIVEAU RESTAURÉ !",
+    "welcomeBack": "Te revoilà, héros !"
   }
 }

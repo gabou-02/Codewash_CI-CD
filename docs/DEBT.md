@@ -268,6 +268,17 @@ add `.npmrc`with`engine-strict=true` to make it block). (days, open)
   reads as coverage. When a guard test is added, break the thing it guards once and
   watch it go red before trusting it.
 
+- **D42 · Raw translation keys shipped on the main screen** : `App.jsx` called
+  `t("game.*")` for eight strings whose block was never added to either locale, so
+  the title read "GAME.TITLE" and the death screen "GAME.YOUDIED". The language
+  battery compared the locales to **each other**, so a key missing from both passed.
+  (hours, done: the block added, plus `keysUsedInCode.test.js`, which checks the
+  other direction, every key the code asks for exists in the catalog, and names the
+  file when one does not)
+
+  **Worth generalising:** the first test checked the two catalogs agreed, which is
+  not the same as checking they are complete. Guards need to run in both directions.
+
 - **D39 · Discord webhook URL ships in the exe** · `bug-report.config.json`, written
   by `build-exe.yml` : introduced by D24, accepted knowingly (no backend to hide it
   behind, see `docs/adr/0002-bug-report-transport.md`). Whoever extracts it can post
