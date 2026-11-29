@@ -22,7 +22,7 @@ const PUBLIC_DIR = join(SRC, "../../public");
 const assetPathsIn = async (modulePath) => {
   const { readFileSync } = await import("fs");
   const source = readFileSync(join(SRC, "..", modulePath), "utf8");
-  return [...new Set([...source.matchAll()].map((match) => match[0]))];
+  return [...new Set([...source.matchAll(ASSET_PATH)].map((m) => m[0]))];
 };
 
 const MODULES = ["constants/gameData.jsx", "utils/soundManager.js"];
