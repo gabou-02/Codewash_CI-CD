@@ -22,14 +22,21 @@ export default defineConfig({
         // entries below. Add a line here with every new module.
         // Globals are a ratchet: raise as coverage grows, never lower without
         // a debt item.
-        lines: 53,
-        statements: 52,
-        functions: 46,
-        branches: 50,
+        lines: 64,
+        statements: 64,
+        functions: 60,
+        branches: 61,
         // Profile save loading (D02): new module, kept at 100 on purpose.
         "src/profile/**": { lines: 100, branches: 100, functions: 100 },
         "src/i18n/**": { lines: 100, branches: 100, functions: 100 },
         "src/theme/**": { lines: 100, branches: 100, functions: 100 },
+        // Bug reporting (D24): new modules and the rewritten form.
+        "src/bugReport/**": { lines: 100, branches: 100, functions: 100 },
+        "src/components/modals/BugReportModal.jsx": {
+          lines: 100,
+          branches: 100,
+          functions: 100,
+        },
         "src/constants/micStatus.js": {
           lines: 100,
           branches: 100,

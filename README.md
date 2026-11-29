@@ -38,6 +38,27 @@ npm run electron:build
 The GitHub Actions workflow `.github/workflows/build-exe.yml` also builds
 the exe and publishes a release on every push to main.
 
+## Bug reports
+
+The bug button (bottom right of the main menu) posts each report to the
+`#bug_report` channel of the Codewash Discord server through a webhook: the
+player's description, logs, save data, a screenshot and their own files. See
+`docs/adr/0002-bug-report-transport.md`.
+
+The webhook URL is a secret and **this repository is public: never commit it.**
+
+- **Local**: copy `CodeWashGame/public/bug-report.config.example.json` to
+  `bug-report.config.json` in the same folder and paste the URL. The file is
+  git-ignored. Without it, the form only offers to download the report.
+- **Exe and CI**: the URL comes from the repository secret
+  `DISCORD_BUG_REPORT_WEBHOOK`. `build-exe.yml` writes it into the exe's config,
+  `ci.yml` uses it for the live reception test.
+- **Reception test**: `src/bugReport/discord.live.test.js` posts a report,
+  reads it back from Discord, then deletes it. It is skipped when the variable
+  is not set.
+
+Creating, changing or revoking the webhook is described in `RUNBOOK.md`.
+
 ## Repositories and CI
 
 Work happens on the private repository `gabou-02/Codewash_CI-CD`. Its `dev`
