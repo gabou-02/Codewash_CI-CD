@@ -19,18 +19,6 @@ export const BASE_ASSETS = {
     Obsidian: "assets/badges/obsidian_badge.png",
     Legendary: "assets/badges/star_badge.png",
   },
-  audio: {
-    bgm: ["assets/sounds/bgm_1.wav"],
-    click: "assets/sounds/click.wav",
-    hit: ["assets/sounds/hit_1.wav"],
-    levelup: "assets/sounds/levelup.wav",
-    success: "assets/sounds/success.wav",
-    fail: "assets/sounds/fail.wav",
-    match: "assets/sounds/match_success.wav",
-    mismatch: "assets/sounds/mismatch.wav",
-    damage: "assets/sounds/damage.wav",
-    faint: "assets/sounds/faint.wav",
-  },
   axolotls: {
     Pink: "assets/mobs/axolotl/axolotl_pink.gif",
     Cyan: "assets/mobs/axolotl/axolotl_cyan.gif",

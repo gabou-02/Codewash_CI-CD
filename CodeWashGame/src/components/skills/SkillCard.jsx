@@ -21,7 +21,12 @@ import {
   DIFFICULTY_CONTENT,
   HOMOPHONES,
 } from "../../constants/gameData";
-import { playClick, getSfxVolume } from "../../utils/soundManager";
+import {
+  playClick,
+  playSuccessfulHit,
+  playFail,
+  getSfxVolume,
+} from "../../utils/soundManager";
 import { calculateXPToLevel } from "../../utils/gameUtils";
 import { AURA_ADJECTIVES } from "../../utils/mobDisplayUtils";
 import { isMicStatus } from "../../constants/micStatus";
@@ -314,12 +319,10 @@ const SkillCard = ({
 
   const buttonStyle = getButtonStyle();
 
-  // Helper function to play mismatch sound with proper volume
-  const playMismatch = () => {
-    const audio = new Audio(BASE_ASSETS.audio.mismatch);
-    audio.volume = getSfxVolume();
-    audio.play().catch(() => {});
-  };
+  // Routed through soundManager: BASE_ASSETS.audio pointed at files that
+  // were never shipped, so these were silent (D01). One audio entry point
+  // also means one place to make sounds follow the theme (D12).
+  const playMismatch = () => playFail();
 
   useEffect(() => {
     setMathInput("");
@@ -465,9 +468,7 @@ const SkillCard = ({
       // Correct click
       if (playerIndex === simonSequence.length - 1) {
         // Completed the sequence
-        const matchAudio = new Audio(BASE_ASSETS.audio.match);
-        matchAudio.volume = getSfxVolume();
-        matchAudio.play().catch(() => {});
+        playSuccessfulHit();
         const newRounds = completedRounds + 1;
         setCompletedRounds(newRounds);
 
@@ -504,9 +505,7 @@ const SkillCard = ({
       }
     } else {
       // Wrong click - game over
-      const mismatchAudio = new Audio(BASE_ASSETS.audio.mismatch);
-      mismatchAudio.volume = getSfxVolume();
-      mismatchAudio.play().catch(() => {});
+      playFail();
       setSimonGameActive(false);
       // No damage on failure since damage was already applied during successful rounds
     }
@@ -550,9 +549,7 @@ const SkillCard = ({
         if (
           memoryCards[newFlipped[0]].color === memoryCards[newFlipped[1]].color
         ) {
-          const matchAudio = new Audio(BASE_ASSETS.audio.match);
-          matchAudio.volume = getSfxVolume();
-          matchAudio.play().catch(() => {});
+          playSuccessfulHit();
           const newMatched = [
             ...matchedPairs,
             memoryCards[newFlipped[0]].color,
@@ -564,9 +561,7 @@ const SkillCard = ({
           if (newMatched.length === memoryPairs)
             setTimeout(() => onMathSubmit("WIN"), 500);
         } else {
-          const mismatchAudio = new Audio(BASE_ASSETS.audio.mismatch);
-          mismatchAudio.volume = getSfxVolume();
-          mismatchAudio.play().catch(() => {});
+          playFail();
           setMismatchShake(true);
           setTimeout(() => {
             setMismatchShake(false);
