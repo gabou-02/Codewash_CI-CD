@@ -37,6 +37,8 @@ export default defineConfig({
           branches: 100,
           functions: 100,
         },
+        // Trivia game: new modules, held to 100 like every new module.
+        "src/trivia/**": { lines: 100, branches: 100, functions: 100 },
         "src/constants/micStatus.js": {
           lines: 100,
           branches: 100,
