@@ -46,6 +46,17 @@ closing `};` of `THEME_CONFIG` and change the parts in the example below.
       cardBack: "assets/themes/memorycard.jpg",
       mobs: {},                             // {} = keep the default creatures
     },
+    sounds: {                               // music for this theme
+      bgm: [
+        "assets/sounds/bgm/piano1.wav",
+        "assets/sounds/bgm/piano3.wav",
+      ],
+    },
+    colors: {                               // accent colours
+      accent: "#b91c1c",                    // highlights and borders
+      panel: "#1c1917",                     // panel backgrounds
+      text: "#fef2f2",                      // text on those panels
+    },
     skills: {
       reading: { name: "Interrogation", boss: "The Informant" },
       math: { name: "Forensics", boss: "The Accountant" },
@@ -83,6 +94,25 @@ your image:
 
 Every creature you do not list keeps its default image, so you can replace them
 gradually without the game ever showing a gap.
+
+## Music and colours
+
+`sounds.bgm` is the list of tracks played while this theme is active. Pick from
+`public/assets/sounds/bgm/` or drop your own `.wav` in there. Leave `sounds` out
+entirely and the theme keeps the default music.
+
+`colors` holds three values used across the interface. They are hex codes, the
+same format a colour picker gives you:
+
+| Key      | Where it shows                                    |
+| -------- | ------------------------------------------------- |
+| `accent` | highlights, selected borders, the level-up banner |
+| `panel`  | the background of panels and drawers              |
+| `text`   | text drawn on those panels                        |
+
+Leave any of them out and the theme inherits the default. Note that a lot of
+colours are still fixed in the components themselves, so changing these does
+not repaint everything yet; that is tracked as `D12` and `D20`.
 
 ## Image sizes
 

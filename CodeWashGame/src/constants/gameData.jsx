@@ -224,6 +224,14 @@ export const THEME_CONFIG = {
   minecraft: {
     name: "Minecraft",
     preview: "assets/themes/minecraft.png",
+    sounds: {
+      bgm: [
+        "assets/sounds/bgm/calm1.wav",
+        "assets/sounds/bgm/calm2.wav",
+        "assets/sounds/bgm/calm3.wav",
+      ],
+    },
+    colors: { accent: "#FFD700", panel: "#1c1917", text: "#fef3c7" },
     style: {
       backgroundImage: `url('assets/themes/minecraft.png')`,
       backgroundSize: "cover",
@@ -266,6 +274,10 @@ export const THEME_CONFIG = {
   kpop: {
     name: "K-Pop Demon Hunters",
     preview: "assets/themes/kpop.jpg",
+    sounds: {
+      bgm: ["assets/sounds/bgm/piano1.wav", "assets/sounds/bgm/piano2.wav"],
+    },
+    colors: { accent: "#f472b6", panel: "#2e1065", text: "#fce7f3" },
     style: {
       backgroundImage: `url('assets/themes/kpop.jpg')`,
       backgroundSize: "cover",
@@ -288,6 +300,10 @@ export const THEME_CONFIG = {
   pokemon: {
     name: "Pokemon",
     preview: "assets/themes/pokemon.jpg",
+    sounds: {
+      bgm: ["assets/sounds/bgm/calm2.wav", "assets/sounds/bgm/piano3.wav"],
+    },
+    colors: { accent: "#facc15", panel: "#1e3a8a", text: "#fef9c3" },
     style: {
       backgroundImage: `url('assets/themes/pokemon.jpg')`,
       backgroundSize: "cover",
@@ -310,6 +326,10 @@ export const THEME_CONFIG = {
   spy: {
     name: "Spy",
     preview: "assets/themes/spy.png",
+    sounds: {
+      bgm: ["assets/sounds/bgm/piano1.wav", "assets/sounds/bgm/piano3.wav"],
+    },
+    colors: { accent: "#e11d48", panel: "#0c0a09", text: "#e7e5e4" },
     style: {
       backgroundImage: `url('assets/themes/spy.png')`,
       backgroundSize: "cover",
@@ -335,6 +355,10 @@ export const THEME_CONFIG = {
   fantasy: {
     name: "Fantasy",
     preview: "assets/themes/fantasy.png",
+    sounds: {
+      bgm: ["assets/sounds/bgm/calm1.wav", "assets/sounds/bgm/calm3.wav"],
+    },
+    colors: { accent: "#a78bfa", panel: "#1e1b4b", text: "#ede9fe" },
     style: {
       backgroundImage: `url('assets/themes/fantasy.png')`,
       backgroundSize: "cover",
@@ -359,6 +383,10 @@ export const THEME_CONFIG = {
   scifi: {
     name: "Sci-Fi",
     preview: "assets/themes/Scifi.png",
+    sounds: {
+      bgm: ["assets/sounds/bgm/piano2.wav", "assets/sounds/bgm/piano3.wav"],
+    },
+    colors: { accent: "#22d3ee", panel: "#082f49", text: "#cffafe" },
     style: {
       backgroundImage: `url('assets/themes/Scifi.png')`,
       backgroundSize: "cover",
