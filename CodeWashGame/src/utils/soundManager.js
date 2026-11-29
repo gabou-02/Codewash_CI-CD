@@ -80,6 +80,27 @@ const MOB_FOLDER_MAP = {
   Strider: "strider",
 };
 
+/**
+ * Swaps the background music to the active theme's tracks (D12).
+ *
+ * Called by App when the theme changes. A theme declares its own list in
+ * THEME_CONFIG; an empty or missing list falls back to the default pack, so a
+ * theme that says nothing about music still has music.
+ */
+export const setBgmTracks = (tracks) => {
+  const manager = getBGMManager();
+  const next = Array.isArray(tracks) && tracks.length ? tracks : BGM_TRACKS;
+  if (
+    manager.tracks.length === next.length &&
+    manager.tracks.every((track, i) => track === next[i])
+  ) {
+    return; // Same playlist: do not interrupt the track that is playing.
+  }
+  manager.tracks = [...next];
+  manager.currentTrackIndex = -1;
+  if (manager.isPlaying) manager.playNextTrack();
+};
+
 // Class for managing BGM playback with shuffle
 class BGMManager {
   constructor() {

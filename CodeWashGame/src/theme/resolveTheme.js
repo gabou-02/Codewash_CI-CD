@@ -27,6 +27,12 @@ const mergeOverDefault = (theme, base) => ({
   ...base,
   ...theme,
   style: theme.style ?? base.style,
+  // A theme that names two tracks gets exactly those, not the default six
+  // appended: the point is that the music changes with the theme.
+  sounds: { ...base.sounds, ...(theme.sounds ?? {}) },
+  // Colours merge key by key, so a theme can restyle the accent and inherit
+  // the rest.
+  colors: { ...base.colors, ...(theme.colors ?? {}) },
   assets: {
     ...base.assets,
     ...theme.assets,

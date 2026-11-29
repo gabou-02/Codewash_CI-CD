@@ -144,10 +144,15 @@ Dated, so every claim of progress can be checked against a commit.
   since no art exists, dead `fallbackSrc` prop removed from App.jsx. Guarded by
   `gameData.themes.test.js`, which reads the real `public/` tree and fails on any
   dangling theme asset. Theme-specific art stays with D12)
-- **D12 · Theme = wallpaper only** : empty mob lists, hardcoded colors everywhere, shuffled
-  theme identities. The "crafting table" the subject names is the **writing** mini-game
-  (`fantasyName: "Crafting Table"`), not cleaning, which is "Chest Management".
-  (days, open)
+- **D12 · Theme = wallpaper only** : empty mob lists, hardcoded colors everywhere,
+  shuffled theme identities. The "crafting table" the subject names is the **writing**
+  mini-game (`fantasyName: "Crafting Table"`), not cleaning, which is "Chest Management".
+  (days, mostly done: a theme now declares its creatures, its music (`sounds.bgm`,
+  swapped by `setBgmTracks` when the theme changes) and its colours, all merged over a
+  default by `resolveTheme`. Six themes ship, each with its own playlist and accent.
+  **Still open:** most colours are Tailwind classes inside components, so the `colors`
+  block only reaches what reads the CSS variables; repainting the rest needs D20 first.
+  Per-theme sound effects and mini-game artwork also need assets that do not exist)
 - **D13 · Minecraft hardcoded in the domain** : mobs, badges, words, skill names; shown in
   every theme. Blocks the Themes mission. (week+, open)
 - **D14 · XP math inconsistent** · `App.jsx:711` : multi-level gain reuses one threshold;

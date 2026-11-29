@@ -62,6 +62,7 @@ import {
   playNotification,
   playSuccessfulHit,
   playMobHurt,
+  setBgmTracks,
   playMobDeath,
   playAchievement,
 } from "./utils/soundManager";
@@ -1121,9 +1122,19 @@ const App = () => {
     return items;
   };
   const currentThemeData = resolveTheme(activeTheme, THEME_CONFIG);
+
+  // The background music follows the theme (D12).
+  useEffect(() => {
+    setBgmTracks(currentThemeData.sounds.bgm);
+  }, [currentThemeData.sounds.bgm]);
   const containerStyle = {
     ...currentThemeData.style,
     fontFamily: '"VT323", monospace',
+    // Exposed as CSS variables so themed colours reach plain CSS without a
+    // rebuild. Tailwind classes still hold most colours (D12, D20).
+    "--theme-accent": currentThemeData.colors.accent,
+    "--theme-panel": currentThemeData.colors.panel,
+    "--theme-text": currentThemeData.colors.text,
   };
 
   // Drag handlers for carousel navigation
