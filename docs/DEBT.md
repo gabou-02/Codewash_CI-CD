@@ -247,6 +247,18 @@ add `.npmrc`with`engine-strict=true` to make it block). (days, open)
   manual run would have failed before producing the exe. Found while writing the
   changelog, never observed in a run. (hours, done: both paths point into
   `CodeWashGame/`; to confirm with one manual run of the workflow)
+- **D41 · A guard test passed without testing anything** : `assetPaths.test.js`
+  called `source.matchAll()` with no argument, so it matched empty strings, found
+  no paths, and reported nothing missing. It went green through a full CI run while
+  checking nothing, and was described as protecting against dangling asset paths.
+  Caught by the unused-variable lint warning on the regex it was meant to use.
+  (hours, done: the regex is passed, and the fix was verified by pointing a theme
+  at a file that does not exist and watching the test name it)
+
+  **Worth generalising:** a test that cannot fail is worse than no test, because it
+  reads as coverage. When a guard test is added, break the thing it guards once and
+  watch it go red before trusting it.
+
 - **D39 · Discord webhook URL ships in the exe** · `bug-report.config.json`, written
   by `build-exe.yml` : introduced by D24, accepted knowingly (no backend to hide it
   behind, see `docs/adr/0002-bug-report-transport.md`). Whoever extracts it can post
