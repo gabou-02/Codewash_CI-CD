@@ -6,10 +6,10 @@ Tags per item: effort (hours / days / week+) and status (open / in progress / do
 
 ## 1. Map
 
-Kids RPG: React 19 + Vite, packaged for Windows with Electron (plain 1280x720
-window, no IPC).
+Kids RPG: React 19 + Vite, packaged for Windows with Electron (1280x720
+window; one preload exposing two IPC calls for bug reports, D24).
 
-Updated 2026-11-27. Dashed nodes are the layers extracted since the baseline;
+Updated 2026-11-28. Dashed nodes are the layers extracted since the baseline;
 everything solid is still as received. `src/theme/` arrives with PR #6.
 
 ```mermaid
@@ -30,14 +30,18 @@ graph TD
     DRAWERS -.-> I18N
     DRAWERS -.-> THEME
     THEME -.-> DATA
+    APP -.-> BUG
+    MAIN -.-> BUG
+    BUG -.->|webhook, HTTPS| DISCORD[(Discord<br>#bug_report)]
 
     subgraph extracted [Extracted, tested, injectable]
         I18N["src/i18n/<br>translator · catalogs · storage<br>context · I18nProvider"]
         THEME["src/theme/<br>resolveTheme"]
+        BUG["src/bugReport/<br>config · logCollector · gameFiles<br>screenshot · buildReport · discord"]
     end
 
     classDef new stroke-dasharray: 5 5
-    class I18N,THEME,extracted new
+    class I18N,THEME,BUG,extracted new
 ```
 
 Where the state and the I/O live:
@@ -50,6 +54,9 @@ Where the state and the I/O live:
 | Theme resolution   | `src/theme/resolveTheme.js`, pure, merges over a default theme                              | extracted (PR #6)      |
 | Audio              | `new Audio` in 11 places, plus `soundManager.js`                                            | as received (D01, D06) |
 | Microphone         | Google cloud API, no keys, no fallback                                                      | as received (D21)      |
+| Bug reports        | `src/bugReport/discord.js`, the only network call we added: POST to a Discord webhook       | new (D24, D39)         |
+| Console logs       | wrapped once by `src/bugReport/logCollector.js` (`main.jsx`), kept in memory for reports    | new (D24)              |
+| Electron IPC       | `electron/preload.cjs`: bug report config and window capture, nothing else                  | new (D24, D40)         |
 | Randomness, timers | `Math.random` x34 and `setTimeout` x28, reached as globals                                  | as received (D06, D16) |
 
 The two extracted layers follow the policy the subject asks for: I/O isolated
@@ -93,15 +100,18 @@ Dated, so every claim of progress can be checked against a commit.
 | 2026-11-25 | Prettier + five CI gates (D33)                       | 49.5 %           | whole tree formatted; global thresholds ratcheted 14 % -> 49 %   |
 | 2026-11-27 | theme assets under test (D11)                        | 49.6 %           | 101 -> 133 tests; `SafeImage.jsx` 0 % -> 100 %                   |
 | 2026-11-27 | D02 fix + profile loading extracted, merged with D11 | 53.4 %           | 159 tests; `src/profile/` at 100 %; `App.jsx` 1840 -> 1658 lines |
+| 2026-11-28 | Bug reporting (D24)                                  | 64.5 %           | 280 tests; `src/bugReport/` at 100 %; global thresholds -> 64 %  |
 
 ## 3. Fix first (P1)
 
-- **D01 · Game almost silent** · two separate causes, both live. (a) `soundManager.js`
-  looks in `sounds/ui/`, files are in `sounds/ui/ui/` (same for mob); errors hidden by
-  `.catch(() => {})`. (b) `gameData.jsx:21-32` declares 10 flat `assets/sounds/*.wav`
-  paths matching no file at all, and they are consumed: `SkillCard.jsx:309` does
-  `new Audio(BASE_ASSETS.audio.mismatch)`. Cause (b) found while fixing D11.
-  (hours, open)
+- **D01 · Game almost silent** · two separate causes, both now fixed. (a) the sound
+  tree had `ui/` and `mob/` nested inside folders of the same name, while `axolotl/`
+  and `bgm/` were flat: the code was right, the tree was not. Flattened, 107 files
+  moved. (b) `gameData.jsx` declared 10 flat `assets/sounds/*.wav` paths matching no
+  file, consumed by `SkillCard` through `new Audio`. The block is gone and `SkillCard`
+  now goes through `soundManager`, which gives one audio entry point and serves D06
+  and D18. (hours, done: guarded by `assetPaths.test.js`, which reads the real
+  `public/` tree and fails on any dangling path or re-nested folder)
 - **D02 · Profile switch corrupts data** · `App.jsx` `handleSwitchProfile` : stats and
   border cosmetics never reloaded, so both autosaves write the old player's stats and
   border into the new profile. (days, done: profile loading extracted to
@@ -134,10 +144,15 @@ Dated, so every claim of progress can be checked against a commit.
   since no art exists, dead `fallbackSrc` prop removed from App.jsx. Guarded by
   `gameData.themes.test.js`, which reads the real `public/` tree and fails on any
   dangling theme asset. Theme-specific art stays with D12)
-- **D12 · Theme = wallpaper only** : empty mob lists, hardcoded colors everywhere, shuffled
-  theme identities. The "crafting table" the subject names is the **writing** mini-game
-  (`fantasyName: "Crafting Table"`), not cleaning, which is "Chest Management".
-  (days, open)
+- **D12 · Theme = wallpaper only** : empty mob lists, hardcoded colors everywhere,
+  shuffled theme identities. The "crafting table" the subject names is the **writing**
+  mini-game (`fantasyName: "Crafting Table"`), not cleaning, which is "Chest Management".
+  (days, mostly done: a theme now declares its creatures, its music (`sounds.bgm`,
+  swapped by `setBgmTracks` when the theme changes) and its colours, all merged over a
+  default by `resolveTheme`. Six themes ship, each with its own playlist and accent.
+  **Still open:** most colours are Tailwind classes inside components, so the `colors`
+  block only reaches what reads the CSS variables; repainting the rest needs D20 first.
+  Per-theme sound effects and mini-game artwork also need assets that do not exist)
 - **D13 · Minecraft hardcoded in the domain** : mobs, badges, words, skill names; shown in
   every theme. Blocks the Themes mission. (week+, open)
 - **D14 · XP math inconsistent** · `App.jsx:711` : multi-level gain reuses one threshold;
@@ -151,8 +166,9 @@ Dated, so every claim of progress can be checked against a commit.
 - **D18 · Copy-paste x6** : letter-slot input x4, audio snippet x6, tooltips x3. (days, open)
 - **D19 · Dead code** : 2 orphan files, 9 unused exports, ~330 lines dead CSS, inert
   tailwind.config.js. (hours, partly done: `MenuDrawer_old.jsx` (231 lines, imported
-  nowhere) and the stray root `test.md` deleted; the unused exports, the dead CSS and
-  the inert tailwind config remain)
+  nowhere) and the stray root `test.md` deleted; `constants/assets.js`, the second orphan, deleted
+  too: imported nowhere, and its own header said its paths were placeholders.
+  The unused exports, the dead CSS and the inert tailwind config remain)
 - **D20 · 3 competing stylesheets** : 1302-line CSS string in JSX + index.css duplicates +
   inert Tailwind config. (days, open)
 - **D21 · Mic feature likely dead in the exe** : Google cloud API without keys, no fallback;
@@ -162,7 +178,9 @@ Dated, so every claim of progress can be checked against a commit.
 - **D23 · Window too small** : fixed 720p, no scroll, content ~900+ px; battle panel off
   screen. (days, open)
 - **D24 · Bug Report button is a stub** : "Whoa... That sucks...", no form, no close button.
-  This is the Bug Reporting mission. (days, open)
+  This is the Bug Reporting mission. (days, done: form, logs, saves, screenshot and
+  file attachments posted to the `#bug_report` Discord channel, webhook in
+  `bug-report.config.json`, live reception test, see `docs/adr/0002-bug-report-transport.md`)
 - **D25 · Fragile build** : undocumented rolldown-vite alias, Windows-only target, 162 MB of
   .wav in the exe. The CI also ran Node 20 while the toolchain needs newer (fixed:
   workflows pin Node 24 and `engines` mirrors jsdom's range, `^22.22.2 || ^24.15.0 ||
@@ -170,10 +188,22 @@ Dated, so every claim of progress can be checked against a commit.
 add `.npmrc`with`engine-strict=true` to make it block). (days, open)
 - **D26 · Magic numbers** : boss cadence "20" x9 with 3 formulas, HP "10" x3, `#FFD700` x8.
   (days, open)
-- **D32 · Most UI strings are still inline English** : the settings drawer and
-  the main-menu buttons are extracted; the mini-games (`SkillCard.jsx`), the
-  achievement drawer, the cosmetics drawer and the modals are not. Blocks a
-  complete Translation delivery. (days, open)
+- **D32 · Most UI strings are still inline English** : every screen is now
+  translated. Main menu, settings, the three mini-games and their vocabulary,
+  the achievement and cosmetics drawers, the reset and parental modals, the
+  achievement toast, the death and level-up overlays, and the 19 achievements
+  with their 24 tier names. (days, done: only `BugReportModal.jsx` is left, a
+  6-line stub that the Bug Reporting mission replaces wholesale (D24);
+  translating it now would be thrown away)
+
+  Two traps found on the way, same shape both times: a **display string used as
+  a logic value**. The microphone placeholders are compared in `SkillCard` to
+  tell speech from status, and the reset modal compares the word the player
+  types. Translating either display alone would have broken the feature
+  silently, the reset one making deletion impossible in French. Both are now
+  translated on both sides and pinned by tests. Worth checking for this pattern
+  before translating anything else.
+
 - **D33 · `format:check` exists but is not enforced** : Prettier and the
   `format:check` script were installed, yet no CI step ran them, so a badly
   formatted commit still merged. Demonstrated once: the PR that added Prettier
@@ -222,14 +252,35 @@ add `.npmrc`with`engine-strict=true` to make it block). (days, open)
   manual run would have failed before producing the exe. Found while writing the
   changelog, never observed in a run. (hours, done: both paths point into
   `CodeWashGame/`; to confirm with one manual run of the workflow)
+- **D41 · A guard test passed without testing anything** : `assetPaths.test.js`
+  called `source.matchAll()` with no argument, so it matched empty strings, found
+  no paths, and reported nothing missing. It went green through a full CI run while
+  checking nothing, and was described as protecting against dangling asset paths.
+  Caught by the unused-variable lint warning on the regex it was meant to use.
+  (hours, done: the regex is passed, and the fix was verified by pointing a theme
+  at a file that does not exist and watching the test name it)
+
+  **Worth generalising:** a test that cannot fail is worse than no test, because it
+  reads as coverage. When a guard test is added, break the thing it guards once and
+  watch it go red before trusting it.
+
+- **D39 · Discord webhook URL ships in the exe** · `bug-report.config.json`, written
+  by `build-exe.yml` : introduced by D24, accepted knowingly (no backend to hide it
+  behind, see `docs/adr/0002-bug-report-transport.md`). Whoever extracts it can post
+  in `#bug_report` only; mentions are disabled. Fix if abused: revoke and recreate the
+  webhook; for good: a small relay server holding the URL. (hours, open)
+- **D40 · Bug reporting untested in the exe** · `electron/preload.cjs`, `main.cjs` :
+  the preload bridge, `capturePage` and the config placed next to the exe have only
+  run in a browser (the CI and the live test do not start Electron). (hours, open:
+  one manual run of the exe closes it)
 
 ## 6. Risk matrix
 
-|                   | Low likelihood     | Medium                                           | High                    |
-| ----------------- | ------------------ | ------------------------------------------------ | ----------------------- |
-| **High impact**   | D21                | D02, D04, D13                                    | D01, D05, D06, D07, D08 |
-| **Medium impact** | D17, D30           | D11, D12, D14, D16, D18, D22, D23, D24, D25, D26 | D03, D09, D10, D33, D37 |
-| **Low impact**    | D19, D27, D31, D34 | D20, D28, D29, D32                               | D15, D35, D36           |
+|                   | Low likelihood     | Medium                                                | High                    |
+| ----------------- | ------------------ | ----------------------------------------------------- | ----------------------- |
+| **High impact**   | D21                | D02, D04, D13                                         | D01, D05, D06, D07, D08 |
+| **Medium impact** | D17, D30           | D11, D12, D14, D16, D18, D22, D23, D24, D25, D26, D40 | D03, D09, D10, D33, D37 |
+| **Low impact**    | D19, D27, D31, D34 | D20, D28, D29, D32, D39                               | D15, D35, D36           |
 
 ## 7. Attack plan
 

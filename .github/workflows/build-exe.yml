@@ -36,6 +36,19 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      # Bug reports go to the Discord webhook in this secret (D24). The URL is
+      # never committed; without the secret the exe only offers the download.
+      - name: Bug report destination
+        shell: bash
+        env:
+          DISCORD_BUG_REPORT_WEBHOOK: ${{ secrets.DISCORD_BUG_REPORT_WEBHOOK }}
+        run: |
+          if [ -n "$DISCORD_BUG_REPORT_WEBHOOK" ]; then
+            node -e 'require("fs").writeFileSync("public/bug-report.config.json", JSON.stringify({ webhookUrl: process.env.DISCORD_BUG_REPORT_WEBHOOK, contactName: "Codewash Discord, #bug_report" }, null, 2))'
+          else
+            echo "::warning::DISCORD_BUG_REPORT_WEBHOOK is not set: bug reports will only download."
+          fi
+
       - name: Build Vite project
         run: npm run build
 

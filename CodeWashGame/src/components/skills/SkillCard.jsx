@@ -21,7 +21,12 @@ import {
   DIFFICULTY_CONTENT,
   HOMOPHONES,
 } from "../../constants/gameData";
-import { playClick, getSfxVolume } from "../../utils/soundManager";
+import {
+  playClick,
+  playSuccessfulHit,
+  playFail,
+  getSfxVolume,
+} from "../../utils/soundManager";
 import { calculateXPToLevel } from "../../utils/gameUtils";
 import { AURA_ADJECTIVES } from "../../utils/mobDisplayUtils";
 import { isMicStatus } from "../../constants/micStatus";
@@ -314,12 +319,10 @@ const SkillCard = ({
 
   const buttonStyle = getButtonStyle();
 
-  // Helper function to play mismatch sound with proper volume
-  const playMismatch = () => {
-    const audio = new Audio(BASE_ASSETS.audio.mismatch);
-    audio.volume = getSfxVolume();
-    audio.play().catch(() => {});
-  };
+  // Routed through soundManager: BASE_ASSETS.audio pointed at files that
+  // were never shipped, so these were silent (D01). One audio entry point
+  // also means one place to make sounds follow the theme (D12).
+  const playMismatch = () => playFail();
 
   useEffect(() => {
     setMathInput("");
@@ -465,9 +468,7 @@ const SkillCard = ({
       // Correct click
       if (playerIndex === simonSequence.length - 1) {
         // Completed the sequence
-        const matchAudio = new Audio(BASE_ASSETS.audio.match);
-        matchAudio.volume = getSfxVolume();
-        matchAudio.play().catch(() => {});
+        playSuccessfulHit();
         const newRounds = completedRounds + 1;
         setCompletedRounds(newRounds);
 
@@ -504,9 +505,7 @@ const SkillCard = ({
       }
     } else {
       // Wrong click - game over
-      const mismatchAudio = new Audio(BASE_ASSETS.audio.mismatch);
-      mismatchAudio.volume = getSfxVolume();
-      mismatchAudio.play().catch(() => {});
+      playFail();
       setSimonGameActive(false);
       // No damage on failure since damage was already applied during successful rounds
     }
@@ -550,9 +549,7 @@ const SkillCard = ({
         if (
           memoryCards[newFlipped[0]].color === memoryCards[newFlipped[1]].color
         ) {
-          const matchAudio = new Audio(BASE_ASSETS.audio.match);
-          matchAudio.volume = getSfxVolume();
-          matchAudio.play().catch(() => {});
+          playSuccessfulHit();
           const newMatched = [
             ...matchedPairs,
             memoryCards[newFlipped[0]].color,
@@ -564,9 +561,7 @@ const SkillCard = ({
           if (newMatched.length === memoryPairs)
             setTimeout(() => onMathSubmit("WIN"), 500);
         } else {
-          const mismatchAudio = new Audio(BASE_ASSETS.audio.mismatch);
-          mismatchAudio.volume = getSfxVolume();
-          mismatchAudio.play().catch(() => {});
+          playFail();
           setMismatchShake(true);
           setTimeout(() => {
             setMismatchShake(false);
@@ -785,7 +780,7 @@ const SkillCard = ({
                           onClick={startSimonGame}
                           className="bg-blue-600 hover:bg-blue-500 text-white text-xl font-bold py-3 px-6 rounded shadow-[0_4px_0_#1e40af] active:shadow-none active:translate-y-[4px] transition-all"
                         >
-                          Retry
+                          {t("miniGames.retry")}
                         </button>
                       </div>
                     )}
@@ -1004,7 +999,7 @@ const SkillCard = ({
                           onClick={() => onMathSubmit(challenge?.answer)}
                           className="mt-auto text-xs text-gray-500 underline hover:text-white self-center"
                         >
-                          Skip / Manual Success
+                          {t("miniGames.skip")}
                         </button>
                       )}
                   </>
@@ -1127,7 +1122,7 @@ const SkillCard = ({
                       <div className="flex gap-1.5">
                         <div className="flex-1 bg-amber-900/20 border-2 border-amber-900/40 rounded p-1.5">
                           <div className="text-[8px] text-amber-900 uppercase font-bold">
-                            Skill
+                            {t("miniGames.skill")}
                           </div>
                           <div className="text-stone-900 font-bold text-xs leading-tight">
                             {skillName}
@@ -1135,7 +1130,7 @@ const SkillCard = ({
                         </div>
                         <div className="flex-1 bg-amber-900/20 border-2 border-amber-900/40 rounded p-1.5">
                           <div className="text-[8px] text-amber-900 uppercase font-bold">
-                            Level
+                            {t("miniGames.level")}
                           </div>
                           <div
                             className={`font-black text-base leading-tight ${levelTextColor}`}
@@ -1152,7 +1147,7 @@ const SkillCard = ({
                       {/* Quest/Task */}
                       <div className="bg-amber-900/20 border-2 border-amber-900/40 rounded p-1.5">
                         <div className="text-[8px] text-amber-900 uppercase font-bold mb-0.5">
-                          Quest
+                          {t("miniGames.quest")}
                         </div>
                         <div className="text-stone-800 text-[10px] leading-snug italic font-medium">
                           {tOr(

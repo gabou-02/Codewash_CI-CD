@@ -55,6 +55,41 @@ describe("screens translated to French", () => {
     expect(container.textContent).not.toContain("Total Level:");
   });
 
+  it("achievement names and descriptions", () => {
+    const { container } = inFrench(
+      <MenuDrawer isOpen skills={skills} stats={getDefaultStats()} />,
+    );
+
+    expect(container.textContent).toContain("Chasseur de fantômes");
+    expect(container.textContent).toContain("Bats ton premier ennemi");
+    expect(container.textContent).not.toContain("Ghost Buster");
+    expect(container.textContent).not.toContain("Defeat your first enemy");
+  });
+
+  it("tiered achievement names, once a tier is reached", () => {
+    // 5 phantoms caught unlocks the first tier of the tiered achievement,
+    // which is the branch that swaps the base name for the tier name.
+    const { container } = inFrench(
+      <MenuDrawer
+        isOpen
+        skills={skills}
+        stats={{ ...getDefaultStats(), phantomsCaught: 5 }}
+      />,
+    );
+
+    expect(container.textContent).toContain("Chasseur de fantômes bronze");
+    expect(container.textContent).not.toContain("Bronze Ghost Buster");
+  });
+
+  it("achievement toast at a tier", () => {
+    const { container } = inFrench(
+      <AchievementToast achievementId="phantom_hunter" tierIndex={0} />,
+    );
+
+    expect(container.textContent).toContain("Chasseur de fantômes bronze");
+    expect(container.textContent).not.toContain("Bronze Ghost Buster");
+  });
+
   it("cosmetics drawer", () => {
     const { container } = inFrench(
       <CosmeticsDrawer

@@ -11,13 +11,21 @@ back to `docs/DEBT.md` and forward to the pull request that did it.
 
 ### Added
 
+- **Bug reporting** (D24). The bug button opens a real form: description, steps,
+  optional contact, the game's logs, save data and a screenshot attached
+  automatically, plus up to 6 files from the player. Each report is posted to
+  the `#bug_report` Discord channel through the webhook in
+  `bug-report.config.json` (no rebuild needed to change it). Without a
+  destination, the report downloads as one JSON file. A live test posts a
+  report, reads it back from Discord and deletes it. See
+  `docs/adr/0002-bug-report-transport.md`.
 - **Internationalisation** (D32). A four-module i18n layer under
   `CodeWashGame/src/i18n/`: pure translation logic, locale discovery, an isolated
   storage wrapper, and the React binding. A language button in the main menu,
   English and French shipped. Locale files are discovered from
   `src/i18n/locales/*.json`, so adding a language is adding one file. See
   `docs/adr/0001-i18n.md` and `docs/ADD_A_LANGUAGE.md`.
-- **Test suite**, from nothing to 159 tests. Characterization tests on the game
+- **Test suite**, from nothing to 280 tests. Characterization tests on the game
   formulas, achievements (D08) and save loading (D02), the "language battery"
   that fails the CI when a locale is missing a key, guard tests on theme assets,
   and the first component tests in the project.
@@ -79,7 +87,11 @@ back to `docs/DEBT.md` and forward to the pull request that did it.
   workers through `undici`, and `@electron/rebuild` had been warning
   `EBADENGINE` on every run, so the exe was being built on an unsupported Node.
 - **Coverage thresholds ratcheted** as coverage grew, 0 % to 14 % to 49 % to 53 %
-  global, with per-file floors at 100 % on the i18n layer and the profile module.
+  to 64 % global, with per-file floors at 100 % on the i18n layer, the profile
+  module and the bug report modules and form.
+- **Electron has a preload** (D24). `electron/preload.cjs` exposes exactly two
+  calls to the page, the bug report config and a window capture; the page keeps
+  `contextIsolation` and no Node access.
 - **`App.jsx` loads saves through `profileStorage`** (D05). The loading code was
   moved out unchanged, taking `App.jsx` from 1840 to 1658 lines (counted after the
   Prettier pass).
@@ -138,3 +150,8 @@ estimates. The ones most likely to bite a new team first:
   Minecraft (D13).
 - **Most UI text is still inline English** (D32), and the i18n layer has no
   plural rules (D31).
+- **The Discord webhook URL ships inside the exe** (D39). Whoever extracts it
+  can post in `#bug_report`, and nowhere else. Revoke and recreate the webhook
+  if that happens (`RUNBOOK.md`).
+- **Bug reporting is untested inside the exe** (D40): the preload, the window
+  capture and the config placed next to the exe have only run in a browser.

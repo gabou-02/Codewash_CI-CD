@@ -62,6 +62,7 @@ import {
   playNotification,
   playSuccessfulHit,
   playMobHurt,
+  setBgmTracks,
   playMobDeath,
   playAchievement,
 } from "./utils/soundManager";
@@ -72,6 +73,8 @@ import {
   isAchievementUnlocked,
 } from "./utils/achievementUtils";
 import { useTranslation } from "./i18n/context";
+import { captureScreenshot, capturesWindow } from "./bugReport/screenshot";
+import packageJson from "../package.json";
 import {
   getStorageKey,
   loadSkills,
@@ -96,7 +99,7 @@ const MIN_SPOKEN_TEXT_LENGTH = 2;
 const BOSS_HEALING_ANIMATION_DURATION = 600;
 
 const App = () => {
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
   const [currentProfile, setCurrentProfile] = useState(() =>
     localStorage.getItem("currentProfile_v1")
       ? parseInt(localStorage.getItem("currentProfile_v1"))
@@ -132,6 +135,7 @@ const App = () => {
   const [isCosmeticsOpen, setIsCosmeticsOpen] = useState(false);
   const [isResetOpen, setIsResetOpen] = useState(false);
   const [isBugReportOpen, setIsBugReportOpen] = useState(false);
+  const [bugScreenshot, setBugScreenshot] = useState(null);
   const [isListening, setIsListening] = useState(false);
   const [spokenText, setSpokenText] = useState("");
   const [damageNumbers, setDamageNumbers] = useState([]);
@@ -1118,9 +1122,19 @@ const App = () => {
     return items;
   };
   const currentThemeData = resolveTheme(activeTheme, THEME_CONFIG);
+
+  // The background music follows the theme (D12).
+  useEffect(() => {
+    setBgmTracks(currentThemeData.sounds.bgm);
+  }, [currentThemeData.sounds.bgm]);
   const containerStyle = {
     ...currentThemeData.style,
     fontFamily: '"VT323", monospace',
+    // Exposed as CSS variables so themed colours reach plain CSS without a
+    // rebuild. Tailwind classes still hold most colours (D12, D20).
+    "--theme-accent": currentThemeData.colors.accent,
+    "--theme-panel": currentThemeData.colors.panel,
+    "--theme-text": currentThemeData.colors.text,
   };
 
   // Drag handlers for carousel navigation
@@ -1295,6 +1309,14 @@ const App = () => {
       <BugReportModal
         isOpen={isBugReportOpen}
         onClose={() => setIsBugReportOpen(false)}
+        screenshot={bugScreenshot}
+        context={{
+          appVersion: packageJson.version,
+          language,
+          theme: activeTheme,
+          profile: currentProfile,
+          profileName: profileNames[currentProfile] ?? null,
+        }}
       />
 
       {/* Top Right Buttons */}
@@ -1349,8 +1371,16 @@ const App = () => {
           setIsMenuOpen(false);
           setIsCosmeticsOpen(false);
           setIsSettingsOpen(false);
-          setIsBugReportOpen(true);
           playClick();
+          // Capture first, so the screenshot shows the game, not the form.
+          // The form gets the capture as a promise. A window capture (exe)
+          // is fast but would photograph the form, so it runs first; the DOM
+          // capture (browser) takes seconds and leaves the form out, so the
+          // form opens at once.
+          const shot = captureScreenshot();
+          setBugScreenshot(shot);
+          if (capturesWindow()) shot.then(() => setIsBugReportOpen(true));
+          else setIsBugReportOpen(true);
         }}
         className="absolute z-40 bg-stone-800/90 text-white p-3 rounded-lg border-2 border-stone-600 hover:bg-stone-700 transition-all shadow-lg"
         style={{ bottom: "24px", right: "24px" }}
@@ -1388,7 +1418,7 @@ const App = () => {
           className="text-9xl text-yellow-400 tracking-widest uppercase mt-[-20px] mb-[95px] z-20 relative drop-shadow-[4px_4px_0_#000]"
           style={{ textShadow: "6px 6px 0 #000" }}
         >
-          Level Up!
+          {t("game.title")}
         </h1>
 
         {/* Left Chevron - Parenthesis style with gradient fade */}
@@ -1567,7 +1597,7 @@ const App = () => {
               </div>
               <div className="text-left">
                 <h2 className="text-2xl text-yellow-400 font-bold leading-none mb-1">
-                  LEVEL {lootBox.level} REACHED!
+                  {t("game.levelReached", { level: lootBox.level })}
                 </h2>
                 <p className="text-stone-300 text-sm">{lootBox.skillName}</p>
               </div>
@@ -1580,7 +1610,7 @@ const App = () => {
               />
               <div>
                 <p className="text-stone-400 text-xs uppercase tracking-wider">
-                  Unlocked
+                  {t("game.unlocked")}
                 </p>
                 <p className="text-2xl text-green-400 font-bold">
                   {lootBox.item}
@@ -1607,12 +1637,10 @@ const App = () => {
               className="text-8xl font-bold text-red-500 drop-shadow-[0_0_20px_rgba(255,0,0,0.8)]"
               style={{ textShadow: "4px 4px 0 #000, -2px -2px 0 #000" }}
             >
-              YOU DIED
+              {t("game.youDied")}
             </h1>
-            <p className="text-2xl text-red-300 mt-4">Level -1</p>
-            <p className="text-lg text-stone-400 mt-2">
-              Take a moment to rest...
-            </p>
+            <p className="text-2xl text-red-300 mt-4">{t("game.levelLost")}</p>
+            <p className="text-lg text-stone-400 mt-2">{t("game.rest")}</p>
           </div>
         </div>
       )}
@@ -1625,9 +1653,11 @@ const App = () => {
               className="text-6xl font-bold text-green-400 drop-shadow-[0_0_20px_rgba(0,255,0,0.8)]"
               style={{ textShadow: "4px 4px 0 #000" }}
             >
-              LEVEL RESTORED!
+              {t("game.levelRestored")}
             </h1>
-            <p className="text-2xl text-yellow-400 mt-4">Welcome back, hero!</p>
+            <p className="text-2xl text-yellow-400 mt-4">
+              {t("game.welcomeBack")}
+            </p>
           </div>
         </div>
       )}

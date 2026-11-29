@@ -1,5 +1,34 @@
-const { app, BrowserWindow } = require("electron");
+const { app, BrowserWindow, ipcMain } = require("electron");
+const fs = require("fs");
 const path = require("path");
+
+// Bug report destination (D24). The first file found wins:
+// 1. next to the portable .exe, so an admin re-points reports without a rebuild;
+// 2. next to the unpacked executable (installed or dev builds);
+// 3. the default copy shipped in dist/ (from public/).
+function bugReportConfigCandidates() {
+  return [process.env.PORTABLE_EXECUTABLE_DIR, path.dirname(app.getPath("exe"))]
+    .filter(Boolean)
+    .map((dir) => path.join(dir, "bug-report.config.json"))
+    .concat(path.join(__dirname, "../dist/bug-report.config.json"));
+}
+
+function readBugReportConfig() {
+  for (const file of bugReportConfigCandidates()) {
+    try {
+      return JSON.parse(fs.readFileSync(file, "utf8"));
+    } catch {
+      // missing or invalid: try the next one
+    }
+  }
+  return null;
+}
+
+ipcMain.handle("bug-report:get-config", () => readBugReportConfig());
+ipcMain.handle("bug-report:capture", async (event) => {
+  const image = await event.sender.capturePage();
+  return image.isEmpty() ? null : image.toDataURL();
+});
 
 let mainWindow;
 
@@ -11,6 +40,7 @@ function createWindow() {
     webPreferences: {
       nodeIntegration: false,
       contextIsolation: true,
+      preload: path.join(__dirname, "preload.cjs"),
     },
     // Remove menu bar for cleaner experience
     autoHideMenuBar: true,

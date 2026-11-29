@@ -11,6 +11,8 @@ const CONFIG = {
   minecraft: {
     name: "Minecraft",
     preview: "base.png",
+    sounds: { bgm: ["base1.wav", "base2.wav"] },
+    colors: { accent: "#FFD700", panel: "#000", text: "#fff" },
     style: { backgroundImage: "url('base.png')" },
     assets: {
       logo: "base_logo.png",
@@ -25,6 +27,8 @@ const CONFIG = {
   spy: {
     name: "Spy",
     preview: "spy.png",
+    sounds: { bgm: ["spy1.wav"] },
+    colors: { accent: "#e11d48" },
     style: { backgroundImage: "url('spy.png')" },
     assets: { logo: null, cardBack: "base_card.jpg", mobs: {} },
     skills: { reading: { name: "Intel Analysis", boss: "Double Agent" } },
@@ -92,6 +96,32 @@ describe("resolveTheme", () => {
 
   it("resolves the default theme to itself", () => {
     expect(resolveTheme(DEFAULT_THEME_ID, CONFIG).name).toBe("Minecraft");
+  });
+});
+
+describe("themed sounds and colours", () => {
+  it("gives a theme its own playlist, not the default one appended", () => {
+    expect(resolveTheme("spy", CONFIG).sounds.bgm).toEqual(["spy1.wav"]);
+  });
+
+  it("falls back to the default playlist when a theme says nothing", () => {
+    expect(resolveTheme("fantasy", CONFIG).sounds.bgm).toEqual([
+      "base1.wav",
+      "base2.wav",
+    ]);
+  });
+
+  it("merges colours key by key, so a theme can restyle only the accent", () => {
+    const theme = resolveTheme("spy", CONFIG);
+    expect(theme.colors.accent).toBe("#e11d48");
+    expect(theme.colors.panel).toBe("#000");
+    expect(theme.colors.text).toBe("#fff");
+  });
+
+  it("gives an unknown theme the default sounds and colours", () => {
+    const theme = resolveTheme("nope", CONFIG);
+    expect(theme.sounds.bgm).toEqual(["base1.wav", "base2.wav"]);
+    expect(theme.colors.accent).toBe("#FFD700");
   });
 });
 
