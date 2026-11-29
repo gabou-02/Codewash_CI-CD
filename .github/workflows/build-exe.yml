@@ -10,6 +10,9 @@ on:
 
 jobs:
   build:
+    # Same guard as the other workflows: a tag pushed to the school repository
+    # would otherwise start a run there, on an org with no Actions budget.
+    if: github.repository == 'gabou-02/Codewash_CI-CD'
     # pour éviter que 'npm ci' ne trouve pas de package.json et que le build échoue :)
     defaults:
       run:

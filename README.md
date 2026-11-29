@@ -35,8 +35,10 @@ npm run electron:dev   # desktop version (builds then launches Electron)
 npm run electron:build
 ```
 
-The GitHub Actions workflow `.github/workflows/build-exe.yml` also builds
-the exe and publishes a release on every push to main.
+The GitHub Actions workflow `.github/workflows/build-exe.yml` builds the same
+exe in CI. It runs **on a `v*` tag or on a manual dispatch, never on a push**:
+a merge publishes nothing. A manual run uploads the exe as a run artifact; only
+a tag also creates a GitHub release.
 
 ## Bug reports
 
@@ -61,13 +63,14 @@ Creating, changing or revoking the webhook is described in `RUNBOOK.md`.
 
 ## Repositories and CI
 
-Work happens on the private repository `gabou-02/Codewash_CI-CD`. Its `dev`
-branch is copied to the school repository by `.github/workflows/mirror-dev.yml`
+Work happens on `gabou-02/Codewash_CI-CD`, which is **public**: never commit a
+secret to it. Its `dev` branch is copied to the school repository by `.github/workflows/mirror-dev.yml`
 on every push to `dev`. The school repository is a mirror: **never push to it
 directly**, or `dev` diverges there and the mirror starts failing.
 
-The pipeline runs here, and only here. Both workflows are pinned to this
-repository with:
+The pipeline runs here, and only here. All four workflows (`ci.yml`,
+`codeql.yml`, `mirror-dev.yml`, `build-exe.yml`) are pinned to this repository
+with:
 
 ```yaml
 if: github.repository == 'gabou-02/Codewash_CI-CD'
