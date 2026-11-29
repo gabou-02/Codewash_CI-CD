@@ -284,10 +284,12 @@ add `.npmrc`with`engine-strict=true` to make it block). (days, open)
   behind, see `docs/adr/0003-bug-report-transport.md`). Whoever extracts it can post
   in `#bug_report` only; mentions are disabled. Fix if abused: revoke and recreate the
   webhook; for good: a small relay server holding the URL. (hours, open)
-- **D40 · Bug reporting untested in the exe** · `electron/preload.cjs`, `main.cjs` :
-  the preload bridge, `capturePage` and the config placed next to the exe have only
-  run in a browser (the CI and the live test do not start Electron). (hours, open:
-  one manual run of the exe closes it)
+- **D40 · Bug reporting barely tested in the exe** · `electron/preload.cjs`,
+  `main.cjs` : exercised in the real Electron runtime on 2026-11-29. The preload
+  bridge exposes `getBugReportConfig` and `captureScreen`; the config next to the
+  executable is read back whole; `capturePage` returns a 2.2 MB PNG. Only the
+  final POST to Discord from inside the exe is still unexercised, because sending
+  it posts a real message in the channel. (hours, open: one send closes it)
 
 - **D42 · Trivia questions are English only** · `src/trivia/triviaApi.js` : Open
   Trivia DB has no other language, so a French player gets French buttons around
