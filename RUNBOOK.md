@@ -93,6 +93,19 @@ and there is no scrolling.
 **Workaround:** the fullscreen button, top right. If that is not enough, the
 machine's display scaling may be above 100 %; lowering it gives more room.
 
+## Symptom: the trivia quiz shows an error instead of questions
+
+The quiz fetches its questions from opentdb.com on every round. The rest of the
+game does not depend on it, so the class can keep playing the other cards.
+
+| Message                                       | What it means                                | What to do                                                                                      |
+| --------------------------------------------- | -------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| "Too many quizzes in a row"                   | the API allows 1 request per 5 s per address | wait 5 seconds, press **Try again**. A whole room behind one school IP hits it more often (D45) |
+| "No connection"                               | the request never reached the API            | check the internet connection, and that the school proxy allows `opentdb.com`                   |
+| "taking too long"                             | no answer within 10 seconds                  | try again; if it lasts, open https://opentdb.com in a browser to see if it is up                |
+| "No questions available"                      | the API has nothing for that difficulty      | pick another difficulty                                                                         |
+| "unexpected answer" / "could not be prepared" | the API changed or is broken                 | not fixable on site: send a bug report, the client is `src/trivia/triviaApi.js`                 |
+
 ## Symptom: the game will not start at all
 
 1. Is it the `.exe` or a developer machine? On a developer machine, run

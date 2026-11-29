@@ -64,6 +64,26 @@ reading and level 2 math. Raise it when answers come too easily.
 > noise can cost health points, so in a noisy room prefer the other skills. See
 > `D21`.
 
+## Trivia
+
+The seventh card, **Quiz Arena**, is a general knowledge quiz. Bring it to the
+centre, pick **Easy**, **Medium** or **Hard**, then press **Play!**.
+
+- 10 questions, 4 answers each. Click one: the right answer turns green, a
+  wrong pick turns red. Then press **Next**.
+- The score shows at the end; **Play again** fetches new questions.
+- **Back**, or a click outside the quiz, returns to the main screen.
+
+Good to know:
+
+- The quiz needs an internet connection: the questions come from
+  [Open Trivia DB](https://opentdb.com).
+- The questions are **in English**, whatever the game language. The rest of the
+  quiz is translated.
+- The quiz does not earn experience, levels or badges.
+- Playing several quizzes in a row within a few seconds shows "Too many quizzes
+  in a row": wait about 5 seconds and press **Try again**.
+
 ## Badges and achievements
 
 The **Achievements** drawer, top right, shows everything earned.
