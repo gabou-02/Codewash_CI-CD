@@ -263,5 +263,15 @@
   "profile": {
     "parent": "Parent?",
     "proficiency": "Skill Proficiency"
+  },
+  "game": {
+    "title": "Level Up!",
+    "levelReached": "LEVEL {{level}} REACHED!",
+    "unlocked": "Unlocked",
+    "youDied": "YOU DIED",
+    "levelLost": "Level -1",
+    "rest": "Take a moment to rest...",
+    "levelRestored": "LEVEL RESTORED!",
+    "welcomeBack": "Welcome back, hero!"
   }
 }
