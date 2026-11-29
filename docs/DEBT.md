@@ -33,15 +33,18 @@ graph TD
     APP -.-> BUG
     MAIN -.-> BUG
     BUG -.->|webhook, HTTPS| DISCORD[(Discord<br>#bug_report)]
+    APP -.-> TRIVIA
+    TRIVIA -.->|HTTPS GET| OPENTDB[(Open Trivia DB<br>opentdb.com)]
 
     subgraph extracted [Extracted, tested, injectable]
         I18N["src/i18n/<br>translator · catalogs · storage<br>context · I18nProvider"]
         THEME["src/theme/<br>resolveTheme"]
         BUG["src/bugReport/<br>config · logCollector · gameFiles<br>screenshot · buildReport · discord"]
+        TRIVIA["src/trivia/<br>triviaApi · triviaGame<br>triviaConfig · TriviaCard"]
     end
 
     classDef new stroke-dasharray: 5 5
-    class I18N,THEME,BUG,extracted new
+    class I18N,THEME,BUG,TRIVIA,extracted new
 ```
 
 Where the state and the I/O live:
@@ -55,6 +58,7 @@ Where the state and the I/O live:
 | Audio              | `new Audio` in 11 places, plus `soundManager.js`                                            | as received (D01, D06) |
 | Microphone         | Google cloud API, no keys, no fallback                                                      | as received (D21)      |
 | Bug reports        | `src/bugReport/discord.js`, the only network call we added: POST to a Discord webhook       | new (D24, D39)         |
+| Trivia questions   | `src/trivia/triviaApi.js`, GET to opentdb.com, `fetch` injected, never throws               | new (D42, D45)         |
 | Console logs       | wrapped once by `src/bugReport/logCollector.js` (`main.jsx`), kept in memory for reports    | new (D24)              |
 | Electron IPC       | `electron/preload.cjs`: bug report config and window capture, nothing else                  | new (D24, D40)         |
 | Randomness, timers | `Math.random` x34 and `setTimeout` x28, reached as globals                                  | as received (D06, D16) |
@@ -285,13 +289,35 @@ add `.npmrc`with`engine-strict=true` to make it block). (days, open)
   run in a browser (the CI and the live test do not start Electron). (hours, open:
   one manual run of the exe closes it)
 
+- **D42 · Trivia questions are English only** · `src/trivia/triviaApi.js` : Open
+  Trivia DB has no other language, so a French player gets French buttons around
+  English questions. The quiz says so ("Les questions sont en anglais") instead of
+  hiding it. Fix: another question source per language, or translated packs.
+  See `docs/adr/0003-trivia-outside-skills.md`. (days, open)
+- **D43 · No timer per question in trivia** · `src/trivia/TriviaCard.jsx` : agreed
+  with the team as a follow-up, to keep the first version small. When added, the
+  clock must be injected like the randomness, or the tests stop being
+  deterministic (D06). (hours, open)
+- **D44 · Trivia earns no progress** · `src/trivia/triviaConfig.js` : no XP, level,
+  badge or achievement, on purpose (ADR 0003): adding it to `SKILL_DATA` would have
+  changed every existing save and two achievements. Linking it is the "New game+"
+  mission and needs a save migration. (week+, open, accepted)
+- **D45 · No Open Trivia DB session token** · `src/trivia/triviaApi.js` : questions
+  can repeat from one round to the next, and the API allows one request per 5
+  seconds per IP. Replaying at once shows the "wait a few seconds" message. A
+  session token (`api_token.php`) would fix repeats; a whole class playing behind
+  one school IP could still hit the rate limit. (hours, open)
+- **D46 · Two ADRs numbered 0002** · `docs/adr/` : `0002-bug-report-transport.md` and
+  `0002-theme-resolution.md` were written in parallel branches. Renumbering means
+  updating the links to them. (hours, open)
+
 ## 6. Risk matrix
 
-|                   | Low likelihood     | Medium                                                | High                    |
-| ----------------- | ------------------ | ----------------------------------------------------- | ----------------------- |
-| **High impact**   | D21                | D02, D04, D13                                         | D01, D05, D06, D07, D08 |
-| **Medium impact** | D17, D30           | D11, D12, D14, D16, D18, D22, D23, D24, D25, D26, D40 | D03, D09, D10, D33, D37 |
-| **Low impact**    | D19, D27, D31, D34 | D20, D28, D29, D32, D39                               | D15, D35, D36           |
+|                   | Low likelihood          | Medium                                                | High                         |
+| ----------------- | ----------------------- | ----------------------------------------------------- | ---------------------------- |
+| **High impact**   | D21                     | D02, D04, D13                                         | D01, D05, D06, D07, D08      |
+| **Medium impact** | D17, D30, D44           | D11, D12, D14, D16, D18, D22, D23, D24, D25, D26, D40 | D03, D09, D10, D33, D37, D42 |
+| **Low impact**    | D19, D27, D31, D34, D43 | D20, D28, D29, D32, D39, D45                          | D15, D35, D36, D46           |
 
 ## 7. Attack plan
 
@@ -302,5 +328,5 @@ add `.npmrc`with`engine-strict=true` to make it block). (days, open)
 3. **Visible fixes under test**: D01, D03, D11, D15. Mid-term demo material.
 4. **Hotspots**: D05, D04, D02, D16, D17. Re-measure after each PR.
 5. **The 4 missions**: Bug Reporting (D24), Translation (D32), Themes (D11, D12, D13),
-   Trivia (new game).
+   Trivia (new game, ADR 0003; residual debt D42 to D45).
 6. **Handover**: ADRs, runbook, changelog; this file maps the remaining debt.

@@ -86,6 +86,12 @@ import {
 } from "./profile/profileStorage";
 import { MIC_STATUS } from "./constants/micStatus";
 import { resolveTheme } from "./theme/resolveTheme";
+import TriviaCard from "./trivia/TriviaCard";
+import { buildCarouselGames, TRIVIA_ID } from "./trivia/triviaConfig";
+
+// The carousel shows the six skills plus trivia. Saves and achievements keep
+// iterating SKILL_DATA only, so trivia changes nobody's progress (ADR 0003).
+const CAROUSEL_GAMES = buildCarouselGames(SKILL_DATA);
 
 // Parent verification privilege constants
 const PARENT_PRIVILEGE_LEVEL = 200;
@@ -1115,9 +1121,9 @@ const App = () => {
     // Generate 7 items: 5 visible cards (offsets -2 to +2) + 2 hidden positions (±3) for smooth entry/exit animation
     for (let i = -3; i <= 3; i++) {
       let idx = selectedIndex + i;
-      let dataIndex = idx % SKILL_DATA.length;
-      if (dataIndex < 0) dataIndex += SKILL_DATA.length;
-      items.push({ ...SKILL_DATA[dataIndex], offset: i, key: idx });
+      let dataIndex = idx % CAROUSEL_GAMES.length;
+      if (dataIndex < 0) dataIndex += CAROUSEL_GAMES.length;
+      items.push({ ...CAROUSEL_GAMES[dataIndex], offset: i, key: idx });
     }
     return items;
   };
@@ -1553,36 +1559,47 @@ const App = () => {
                 }}
                 onClick={() => handleCardClick(item.offset)}
               >
-                <SkillCard
-                  config={item}
-                  data={skills[item.id]}
-                  themeData={currentThemeData}
-                  isCenter={item.offset === 0}
-                  isBattling={item.offset === 0 && battlingSkillId === item.id}
-                  mobName={getMobForSkill(item, skills[item.id])}
-                  mobAura={getAuraForSkill(item, skills[item.id])}
-                  challenge={challengeData}
-                  isListening={isListening}
-                  spokenText={spokenText}
-                  damageNumbers={damageNumbers.filter(
-                    (d) => d.skillId === item.id,
-                  )}
-                  onStartBattle={() => startBattle(item.id)}
-                  onEndBattle={endBattle}
-                  onMathSubmit={(val) => handleSuccessHit(item.id, val)}
-                  onMicClick={() => toggleMicListener(item.id)}
-                  difficulty={skills[item.id].difficulty || 1}
-                  setDifficulty={(newDiff) =>
-                    setSkillDifficulty(item.id, newDiff)
-                  }
-                  unlockedDifficulty={Math.min(
-                    7,
-                    Math.floor(skills[item.id].level / 20) + 1,
-                  )}
-                  selectedBorder={selectedBorder}
-                  borderColor={borderColor}
-                  bossHealing={bossHealing === item.id}
-                />
+                {item.id === TRIVIA_ID ? (
+                  <TriviaCard
+                    themeData={currentThemeData}
+                    isCenter={item.offset === 0}
+                    selectedBorder={selectedBorder}
+                    borderColor={borderColor}
+                  />
+                ) : (
+                  <SkillCard
+                    config={item}
+                    data={skills[item.id]}
+                    themeData={currentThemeData}
+                    isCenter={item.offset === 0}
+                    isBattling={
+                      item.offset === 0 && battlingSkillId === item.id
+                    }
+                    mobName={getMobForSkill(item, skills[item.id])}
+                    mobAura={getAuraForSkill(item, skills[item.id])}
+                    challenge={challengeData}
+                    isListening={isListening}
+                    spokenText={spokenText}
+                    damageNumbers={damageNumbers.filter(
+                      (d) => d.skillId === item.id,
+                    )}
+                    onStartBattle={() => startBattle(item.id)}
+                    onEndBattle={endBattle}
+                    onMathSubmit={(val) => handleSuccessHit(item.id, val)}
+                    onMicClick={() => toggleMicListener(item.id)}
+                    difficulty={skills[item.id].difficulty || 1}
+                    setDifficulty={(newDiff) =>
+                      setSkillDifficulty(item.id, newDiff)
+                    }
+                    unlockedDifficulty={Math.min(
+                      7,
+                      Math.floor(skills[item.id].level / 20) + 1,
+                    )}
+                    selectedBorder={selectedBorder}
+                    borderColor={borderColor}
+                    bossHealing={bossHealing === item.id}
+                  />
+                )}
               </div>
             );
           })}
