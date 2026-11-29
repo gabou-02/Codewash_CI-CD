@@ -1,4 +1,4 @@
-# 3. Trivia is a carousel game, not a seventh skill
+# 4. Trivia is a carousel game, not a seventh skill
 
 Date: 2026-11-29
 Status: accepted

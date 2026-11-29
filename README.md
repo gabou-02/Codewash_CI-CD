@@ -45,7 +45,7 @@ a tag also creates a GitHub release.
 The bug button (bottom right of the main menu) posts each report to the
 `#bug_report` channel of the Codewash Discord server through a webhook: the
 player's description, logs, save data, a screenshot and their own files. See
-`docs/adr/0002-bug-report-transport.md`.
+`docs/adr/0003-bug-report-transport.md`.
 
 The webhook URL is a secret and **this repository is public: never commit it.**
 

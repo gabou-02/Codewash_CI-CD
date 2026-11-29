@@ -17,7 +17,7 @@ back to `docs/DEBT.md` and forward to the pull request that did it.
   and the language (all interface text in `en.json` / `fr.json`). Every API
   failure has its own message and a retry button. It is deliberately kept out
   of saves and achievements, so no existing progress changes. See
-  `docs/adr/0003-trivia-outside-skills.md`; remaining debt D42 to D45.
+  `docs/adr/0004-trivia-outside-skills.md`; remaining debt D42 to D45.
 - **Characterization of the SkillCard callbacks** in `App.jsx` (D05/D06):
   difficulty change, mic button and math answer, driven through the real UI.
   They had never run under test.
@@ -28,7 +28,7 @@ back to `docs/DEBT.md` and forward to the pull request that did it.
   `bug-report.config.json` (no rebuild needed to change it). Without a
   destination, the report downloads as one JSON file. A live test posts a
   report, reads it back from Discord and deletes it. See
-  `docs/adr/0002-bug-report-transport.md`.
+  `docs/adr/0003-bug-report-transport.md`.
 - **Internationalisation** (D32). A four-module i18n layer under
   `CodeWashGame/src/i18n/`: pure translation logic, locale discovery, an isolated
   storage wrapper, and the React binding. A language button in the main menu,
