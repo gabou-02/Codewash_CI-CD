@@ -184,7 +184,7 @@ Dated, so every claim of progress can be checked against a commit.
 - **D24 · Bug Report button is a stub** : "Whoa... That sucks...", no form, no close button.
   This is the Bug Reporting mission. (days, done: form, logs, saves, screenshot and
   file attachments posted to the `#bug_report` Discord channel, webhook in
-  `bug-report.config.json`, live reception test, see `docs/adr/0002-bug-report-transport.md`)
+  `bug-report.config.json`, live reception test, see `docs/adr/0003-bug-report-transport.md`)
 - **D25 · Fragile build** : undocumented rolldown-vite alias, Windows-only target, 162 MB of
   .wav in the exe. The CI also ran Node 20 while the toolchain needs newer (fixed:
   workflows pin Node 24 and `engines` mirrors jsdom's range, `^22.22.2 || ^24.15.0 ||
@@ -281,7 +281,7 @@ add `.npmrc`with`engine-strict=true` to make it block). (days, open)
 
 - **D39 · Discord webhook URL ships in the exe** · `bug-report.config.json`, written
   by `build-exe.yml` : introduced by D24, accepted knowingly (no backend to hide it
-  behind, see `docs/adr/0002-bug-report-transport.md`). Whoever extracts it can post
+  behind, see `docs/adr/0003-bug-report-transport.md`). Whoever extracts it can post
   in `#bug_report` only; mentions are disabled. Fix if abused: revoke and recreate the
   webhook; for good: a small relay server holding the URL. (hours, open)
 - **D40 · Bug reporting untested in the exe** · `electron/preload.cjs`, `main.cjs` :
@@ -293,7 +293,7 @@ add `.npmrc`with`engine-strict=true` to make it block). (days, open)
   Trivia DB has no other language, so a French player gets French buttons around
   English questions. The quiz says so ("Les questions sont en anglais") instead of
   hiding it. Fix: another question source per language, or translated packs.
-  See `docs/adr/0003-trivia-outside-skills.md`. (days, open)
+  See `docs/adr/0004-trivia-outside-skills.md`. (days, open)
 - **D43 · No timer per question in trivia** · `src/trivia/TriviaCard.jsx` : agreed
   with the team as a follow-up, to keep the first version small. When added, the
   clock must be injected like the randomness, or the tests stop being
@@ -307,7 +307,7 @@ add `.npmrc`with`engine-strict=true` to make it block). (days, open)
   seconds per IP. Replaying at once shows the "wait a few seconds" message. A
   session token (`api_token.php`) would fix repeats; a whole class playing behind
   one school IP could still hit the rate limit. (hours, open)
-- **D46 · Two ADRs numbered 0002** · `docs/adr/` : `0002-bug-report-transport.md` and
+- **D46 · Two ADRs numbered 0002** · `docs/adr/` : `0003-bug-report-transport.md` and
   `0002-theme-resolution.md` were written in parallel branches. Renumbering means
   updating the links to them. (hours, open)
 

@@ -1,7 +1,7 @@
 /**
  * The trivia game's entry in the main carousel.
  *
- * Deliberately NOT part of SKILL_DATA (see docs/adr/0003-trivia-outside-skills.md):
+ * Deliberately NOT part of SKILL_DATA (see docs/adr/0004-trivia-outside-skills.md):
  * everything that iterates SKILL_DATA (profile saves, level-based achievements
  * such as "Jack of All Trades") would pick it up and change the progress of
  * existing players. The carousel shows buildCarouselGames(SKILL_DATA); saves and achievements

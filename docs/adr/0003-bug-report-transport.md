@@ -1,4 +1,4 @@
-# 2. Bug reports are posted to a Discord channel through a webhook
+# 3. Bug reports are posted to a Discord channel through a webhook
 
 Date: 2026-11-28
 Status: accepted
