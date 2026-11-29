@@ -104,12 +104,14 @@ Dated, so every claim of progress can be checked against a commit.
 
 ## 3. Fix first (P1)
 
-- **D01 · Game almost silent** · two separate causes, both live. (a) `soundManager.js`
-  looks in `sounds/ui/`, files are in `sounds/ui/ui/` (same for mob); errors hidden by
-  `.catch(() => {})`. (b) `gameData.jsx:21-32` declares 10 flat `assets/sounds/*.wav`
-  paths matching no file at all, and they are consumed: `SkillCard.jsx:309` does
-  `new Audio(BASE_ASSETS.audio.mismatch)`. Cause (b) found while fixing D11.
-  (hours, open)
+- **D01 · Game almost silent** · two separate causes, both now fixed. (a) the sound
+  tree had `ui/` and `mob/` nested inside folders of the same name, while `axolotl/`
+  and `bgm/` were flat: the code was right, the tree was not. Flattened, 107 files
+  moved. (b) `gameData.jsx` declared 10 flat `assets/sounds/*.wav` paths matching no
+  file, consumed by `SkillCard` through `new Audio`. The block is gone and `SkillCard`
+  now goes through `soundManager`, which gives one audio entry point and serves D06
+  and D18. (hours, done: guarded by `assetPaths.test.js`, which reads the real
+  `public/` tree and fails on any dangling path or re-nested folder)
 - **D02 · Profile switch corrupts data** · `App.jsx` `handleSwitchProfile` : stats and
   border cosmetics never reloaded, so both autosaves write the old player's stats and
   border into the new profile. (days, done: profile loading extracted to
@@ -159,8 +161,9 @@ Dated, so every claim of progress can be checked against a commit.
 - **D18 · Copy-paste x6** : letter-slot input x4, audio snippet x6, tooltips x3. (days, open)
 - **D19 · Dead code** : 2 orphan files, 9 unused exports, ~330 lines dead CSS, inert
   tailwind.config.js. (hours, partly done: `MenuDrawer_old.jsx` (231 lines, imported
-  nowhere) and the stray root `test.md` deleted; the unused exports, the dead CSS and
-  the inert tailwind config remain)
+  nowhere) and the stray root `test.md` deleted; `constants/assets.js`, the second orphan, deleted
+  too: imported nowhere, and its own header said its paths were placeholders.
+  The unused exports, the dead CSS and the inert tailwind config remain)
 - **D20 · 3 competing stylesheets** : 1302-line CSS string in JSX + index.css duplicates +
   inert Tailwind config. (days, open)
 - **D21 · Mic feature likely dead in the exe** : Google cloud API without keys, no fallback;
