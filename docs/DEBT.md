@@ -4,6 +4,10 @@ Baseline: commit `415bedb` (project as received), 2026-11-12.
 Every refactoring PR references one item (example: "Fixes D01").
 Tags per item: effort (hours / days / week+) and status (open / in progress / done).
 
+Each item carries the date it entered this register. `2026-11-12` means it came
+out of the initial audit of the project as received; anything later was found
+while working, which is worth knowing when handing the register over.
+
 ## 1. Map
 
 Kids RPG: React 19 + Vite, packaged for Windows with Electron (1280x720
@@ -88,6 +92,19 @@ resolution, theme assets. Not yet: save/load, combat.
 Re-measure after each phase.
 </details>
 
+### When each item was found
+
+| Date       | Items | What it was                                                 |
+| ---------- | ----- | ----------------------------------------------------------- |
+| 2026-11-12 | 30    | the initial audit of the project as received                |
+| 2026-11-24 | 2     | residual debt accepted while building the i18n layer        |
+| 2026-11-27 | 5     | found while fixing other items, plus two gaps in our own CI |
+| 2026-11-28 | 3     | limits the Bug Reporting mission knowingly accepted         |
+| 2026-11-29 | 1     | a guard test that was passing without testing anything      |
+
+Ten of the forty items are ours, not the project's: gaps we opened or noticed
+in our own work. Recording them is the point of a living register.
+
 ### Measurement log
 
 Dated, so every claim of progress can be checked against a commit.
@@ -104,7 +121,7 @@ Dated, so every claim of progress can be checked against a commit.
 
 ## 3. Fix first (P1)
 
-- **D01 · Game almost silent** · two separate causes, both now fixed. (a) the sound
+- `2026-11-12` **D01 · Game almost silent** · two separate causes, both now fixed. (a) the sound
   tree had `ui/` and `mob/` nested inside folders of the same name, while `axolotl/`
   and `bgm/` were flat: the code was right, the tree was not. Flattened, 107 files
   moved. (b) `gameData.jsx` declared 10 flat `assets/sounds/*.wav` paths matching no
@@ -112,78 +129,78 @@ Dated, so every claim of progress can be checked against a commit.
   now goes through `soundManager`, which gives one audio entry point and serves D06
   and D18. (hours, done: guarded by `assetPaths.test.js`, which reads the real
   `public/` tree and fails on any dangling path or re-nested folder)
-- **D02 · Profile switch corrupts data** · `App.jsx` `handleSwitchProfile` : stats and
+- `2026-11-12` **D02 · Profile switch corrupts data** · `App.jsx` `handleSwitchProfile` : stats and
   border cosmetics never reloaded, so both autosaves write the old player's stats and
   border into the new profile. (days, done: profile loading extracted to
   `src/profile/profileStorage.js` under characterization tests, switch now reloads
   everything through `loadProfile`; regression test `App.profileSwitch.test.jsx`)
-- **D03 · Corrupted save = white screen** · `App.jsx:51` : JSON.parse without try/catch at
+- `2026-11-12` **D03 · Corrupted save = white screen** · `App.jsx:51` : JSON.parse without try/catch at
   startup, no error boundary. (hours, open)
-- **D04 · Double effects in dev** · `App.jsx:569` : sounds/badges/timers fired from inside a
+- `2026-11-12` **D04 · Double effects in dev** · `App.jsx:569` : sounds/badges/timers fired from inside a
   state updater; StrictMode runs it twice. (week+, open)
-- **D05 · Two god components** : App.jsx (one 361-line function) and SkillCard.jsx
+- `2026-11-12` **D05 · Two god components** : App.jsx (one 361-line function) and SkillCard.jsx
   (complexity 107, 1100-char lines). Untestable. (week+, in progress: profile loading
   moved out with D02, App.jsx 1840 -> 1658 lines after Prettier)
-- **D06 · No seams** : all I/O hit as globals; wrappers needed before testing. (days, in
+- `2026-11-12` **D06 · No seams** : all I/O hit as globals; wrappers needed before testing. (days, in
   progress: `src/i18n/storage.js` and `src/profile/profileStorage.js` take an injected
   storage; saves are still written straight to localStorage by App)
-- **D07 · CI publishes a public release on every push** · `build-exe.yml:43`. (hours,
+- `2026-11-12` **D07 · CI publishes a public release on every push** · `build-exe.yml:43`. (hours,
   done: workflow now runs on tags/manual only; it was in fact inert, `.github` sits
   in CodeWashGame/ and GitHub only reads workflows at the repo root)
-- **D08 · No test/lint/coverage in CI**. (days, done: Vitest + 19 characterization
+- `2026-11-12` **D08 · No test/lint/coverage in CI**. (days, done: Vitest + 19 characterization
   tests on the game formulas, root ci.yml runs lint + build + tests + coverage gate)
-- **D09 · 374 `._*` junk files** : cause all 28 lint errors, block lint as a gate. (hours,
+- `2026-11-12` **D09 · 374 `._*` junk files** : cause all 28 lint errors, block lint as a gate. (hours,
   done: lint 28 errors -> 0)
-- **D10 · No README / .gitignore**. (hours, done)
+- `2026-11-12` **D10 · No README / .gitignore**. (hours, done)
 
 ## 4. Fix soon (P2)
 
-- **D11 · 3 of 4 themes visibly broken** · `gameData.jsx` `THEME_CONFIG` : 4 missing
+- `2026-11-12` **D11 · 3 of 4 themes visibly broken** · `gameData.jsx` `THEME_CONFIG` : 4 missing
   images, spy background = minecraft.png. (hours, done: spy background -> spy.png, the
   three dangling card backs -> the generic memorycard.jpg, spy logo -> explicit `null`
   since no art exists, dead `fallbackSrc` prop removed from App.jsx. Guarded by
   `gameData.themes.test.js`, which reads the real `public/` tree and fails on any
   dangling theme asset. Theme-specific art stays with D12)
-- **D12 · Theme = wallpaper only** : empty mob lists, hardcoded colors everywhere, shuffled
+- `2026-11-12` **D12 · Theme = wallpaper only** : empty mob lists, hardcoded colors everywhere, shuffled
   theme identities. The "crafting table" the subject names is the **writing** mini-game
   (`fantasyName: "Crafting Table"`), not cleaning, which is "Chest Management".
   (days, open)
-- **D13 · Minecraft hardcoded in the domain** : mobs, badges, words, skill names; shown in
+- `2026-11-12` **D13 · Minecraft hardcoded in the domain** : mobs, badges, words, skill names; shown in
   every theme. Blocks the Themes mission. (week+, open)
-- **D14 · XP math inconsistent** · `App.jsx:711` : multi-level gain reuses one threshold;
+- `2026-11-12` **D14 · XP math inconsistent** · `App.jsx:711` : multi-level gain reuses one threshold;
   UI vs engine off by one at level 20. (days, open)
-- **D15 · Unreachable achievements** : perfectionist (stat never incremented), full_set
+- `2026-11-12` **D15 · Unreachable achievements** : perfectionist (stat never incremented), full_set
   (needs 8 badges, cap is 7), speed_demon (counts forever). (hours, open)
-- **D16 · Timers never cleaned** : 21 of 28 setTimeout leak; Simon keeps playing after exit,
+- `2026-11-12` **D16 · Timers never cleaned** : 21 of 28 setTimeout leak; Simon keeps playing after exit,
   mic restarts itself. (days, open)
-- **D17 · Fragile slow saves** : ad-hoc migration, display data persisted, full write per
+- `2026-11-12` **D17 · Fragile slow saves** : ad-hoc migration, display data persisted, full write per
   hit, reset = page reload. (days, open)
-- **D18 · Copy-paste x6** : letter-slot input x4, audio snippet x6, tooltips x3. (days, open)
-- **D19 · Dead code** : 2 orphan files, 9 unused exports, ~330 lines dead CSS, inert
+- `2026-11-12` **D18 · Copy-paste x6** : letter-slot input x4, audio snippet x6, tooltips x3. (days, open)
+- `2026-11-12` **D19 · Dead code** : 2 orphan files, 9 unused exports, ~330 lines dead CSS, inert
   tailwind.config.js. (hours, partly done: `MenuDrawer_old.jsx` (231 lines, imported
   nowhere) and the stray root `test.md` deleted; `constants/assets.js`, the second orphan, deleted
   too: imported nowhere, and its own header said its paths were placeholders.
   The unused exports, the dead CSS and the inert tailwind config remain)
-- **D20 · 3 competing stylesheets** : 1302-line CSS string in JSX + index.css duplicates +
+- `2026-11-12` **D20 · 3 competing stylesheets** : 1302-line CSS string in JSX + index.css duplicates +
   inert Tailwind config. (days, open)
-- **D21 · Mic feature likely dead in the exe** : Google cloud API without keys, no fallback;
+- `2026-11-12` **D21 · Mic feature likely dead in the exe** : Google cloud API without keys, no fallback;
   background noise costs HP. (week+, open)
-- **D22 · Electron security** : no CSP, remote content, no nav guard, parental password in
+- `2026-11-12` **D22 · Electron security** : no CSP, remote content, no nav guard, parental password in
   the bundle. (days, open)
-- **D23 · Window too small** : fixed 720p, no scroll, content ~900+ px; battle panel off
+- `2026-11-12` **D23 · Window too small** : fixed 720p, no scroll, content ~900+ px; battle panel off
   screen. (days, open)
-- **D24 · Bug Report button is a stub** : "Whoa... That sucks...", no form, no close button.
+- `2026-11-12` **D24 · Bug Report button is a stub** : "Whoa... That sucks...", no form, no close button.
   This is the Bug Reporting mission. (days, done: form, logs, saves, screenshot and
   file attachments posted to the `#bug_report` Discord channel, webhook in
   `bug-report.config.json`, live reception test, see `docs/adr/0002-bug-report-transport.md`)
-- **D25 · Fragile build** : undocumented rolldown-vite alias, Windows-only target, 162 MB of
+- `2026-11-12` **D25 · Fragile build** : undocumented rolldown-vite alias, Windows-only target, 162 MB of
   .wav in the exe. The CI also ran Node 20 while the toolchain needs newer (fixed:
   workflows pin Node 24 and `engines` mirrors jsdom's range, `^22.22.2 || ^24.15.0 ||
   > =26.0.0`, after jsdom workers failed to start on 20. npm only warns on a mismatch;
 add `.npmrc`with`engine-strict=true` to make it block). (days, open)
-- **D26 · Magic numbers** : boss cadence "20" x9 with 3 formulas, HP "10" x3, `#FFD700` x8.
+- `2026-11-12` **D26 · Magic numbers** : boss cadence "20" x9 with 3 formulas, HP "10" x3, `#FFD700` x8.
   (days, open)
-- **D32 · Most UI strings are still inline English** : every screen is now
+- `2026-11-24` **D32 · Most UI strings are still inline English** : every screen is now
   translated. Main menu, settings, the three mini-games and their vocabulary,
   the achievement and cosmetics drawers, the reset and parental modals, the
   achievement toast, the death and level-up overlays, and the 19 achievements
@@ -199,7 +216,7 @@ add `.npmrc`with`engine-strict=true` to make it block). (days, open)
   translated on both sides and pinned by tests. Worth checking for this pattern
   before translating anything else.
 
-- **D33 · `format:check` exists but is not enforced** : Prettier and the
+- `2026-11-27` **D33 · `format:check` exists but is not enforced** : Prettier and the
   `format:check` script were installed, yet no CI step ran them, so a badly
   formatted commit still merged. Demonstrated once: the PR that added Prettier
   failed its own `format:check` on `vite.config.js` while the job was green.
@@ -212,16 +229,16 @@ add `.npmrc`with`engine-strict=true` to make it block). (days, open)
 
 ## 5. Later (P3)
 
-- **D27 · Four product names** + stock Vite favicon. (hours, open)
-- **D28 · No accessibility** : 2 aria-labels, no keyboard, mic-only reading. (week+, open)
-- **D29 · Debug leftovers in UI** : 28 console.log, "LOGO PLACEHOLDER", "WIN". (hours, open)
-- **D30 · Inconsistent rules** : wrong answers free in writing, Simon bonus discarded.
+- `2026-11-12` **D27 · Four product names** + stock Vite favicon. (hours, open)
+- `2026-11-12` **D28 · No accessibility** : 2 aria-labels, no keyboard, mic-only reading. (week+, open)
+- `2026-11-12` **D29 · Debug leftovers in UI** : 28 console.log, "LOGO PLACEHOLDER", "WIN". (hours, open)
+- `2026-11-12` **D30 · Inconsistent rules** : wrong answers free in writing, Simon bonus discarded.
   (hours, open)
-- **D31 · i18n layer has no plural rules** · `src/i18n/translator.js` : keys
+- `2026-11-24` **D31 · i18n layer has no plural rules** · `src/i18n/translator.js` : keys
   interpolate `{{vars}}` but cannot say "1 badge / 2 badges". Needs a `plural()`
   helper or `Intl.PluralRules` the first time a counted string is translated.
   Accepted knowingly, see `docs/adr/0001-i18n.md`. (hours, open)
-- **D34 · Diff-coverage gate bypassed once** · PR #1 : the PR reformats the whole codebase,
+- `2026-11-27` **D34 · Diff-coverage gate bypassed once** · PR #1 : the PR reformats the whole codebase,
   so diff-cover counts every line as modified (43 % < 80 %). Formatting only, verified by
   rebuilding the PR from dev + Prettier (only 2 eslint comments differ). Merged with that
   single check red, before branch rulesets existed. (hours, done: the gate now
@@ -229,17 +246,17 @@ add `.npmrc`with`engine-strict=true` to make it block). (days, open)
   measuring anything on those: the base can be days behind, so every untouched
   inherited line the formatting pass rewrote counted as changed. Feature pull
   requests, which all target `dev`, are still gated as before)
-- **D35 · Trailing commas in profile cards** · `ProfileCard.jsx` : shows "P2," and
+- `2026-11-27` **D35 · Trailing commas in profile cards** · `ProfileCard.jsx` : shows "P2," and
   "Player 2," (present since `415bedb`). (hours, done: both commas removed)
-- **D38 · Format gate did not cover the repository root** : `format` and
+- `2026-11-28` **D38 · Format gate did not cover the repository root** : `format` and
   `format:check` ran `prettier` from `CodeWashGame/`, so the root markdown, `docs/`
   and the workflows were never checked. (hours, done: both scripts now include
   `../*.md`, `../docs/**/*.md` and `../.github/**/*.yml`)
-- **D36 · Warning on every fresh profile** · `profileStorage.js` `loadTheme` / `loadStats` :
+- `2026-11-27` **D36 · Warning on every fresh profile** · `profileStorage.js` `loadTheme` / `loadStats` :
   `JSON.parse(null).theme` throws when a profile has no save yet, caught and logged with
   `console.warn`. Harmless for the player, noisy in the console; frozen by the
   characterization tests. (hours, open)
-- **D37 · Release workflow paths broken after the move** · `build-exe.yml` : moving the
+- `2026-11-27` **D37 · Release workflow paths broken after the move** · `build-exe.yml` : moving the
   workflow to the repo root (D07) fixed the `run:` steps with `working-directory`, but
   `uses:` steps ignore it. `setup-node` looked for `package-lock.json` at the root (no
   `cache-dependency-path`), and the upload and release steps looked for
@@ -247,12 +264,12 @@ add `.npmrc`with`engine-strict=true` to make it block). (days, open)
   manual run would have failed before producing the exe. Found while writing the
   changelog, never observed in a run. (hours, done: both paths point into
   `CodeWashGame/`; to confirm with one manual run of the workflow)
-- **D39 · Discord webhook URL ships in the exe** · `bug-report.config.json`, written
+- `2026-11-28` **D39 · Discord webhook URL ships in the exe** · `bug-report.config.json`, written
   by `build-exe.yml` : introduced by D24, accepted knowingly (no backend to hide it
   behind, see `docs/adr/0002-bug-report-transport.md`). Whoever extracts it can post
   in `#bug_report` only; mentions are disabled. Fix if abused: revoke and recreate the
   webhook; for good: a small relay server holding the URL. (hours, open)
-- **D40 · Bug reporting untested in the exe** · `electron/preload.cjs`, `main.cjs` :
+- `2026-11-28` **D40 · Bug reporting untested in the exe** · `electron/preload.cjs`, `main.cjs` :
   the preload bridge, `capturePage` and the config placed next to the exe have only
   run in a browser (the CI and the live test do not start Electron). (hours, open:
   one manual run of the exe closes it)
