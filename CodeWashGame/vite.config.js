@@ -39,6 +39,12 @@ export default defineConfig({
         },
         // Trivia game: new modules, held to 100 like every new module.
         "src/trivia/**": { lines: 100, branches: 100, functions: 100 },
+        // Border rule shared by SkillCard and TriviaCard, extracted from SkillCard.
+        "src/components/ui/borderEffect.js": {
+          lines: 100,
+          branches: 100,
+          functions: 100,
+        },
         "src/constants/micStatus.js": {
           lines: 100,
           branches: 100,
