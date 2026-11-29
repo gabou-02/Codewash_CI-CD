@@ -263,5 +263,45 @@
   "profile": {
     "parent": "Parent?",
     "proficiency": "Skill Proficiency"
+  },
+  "trivia": {
+    "name": "Trivia",
+    "game": "Quiz Arena",
+    "action": "Play!",
+    "task": "Answer 10 general knowledge questions. How many can you get right?",
+    "difficultyLabel": "Difficulty",
+    "difficulty": {
+      "easy": "Easy",
+      "medium": "Medium",
+      "hard": "Hard"
+    },
+    "close": "Back",
+    "loading": "Fetching questions...",
+    "retry": "Try again",
+    "progress": "Question {{current}}/{{total}}",
+    "score": "Score: {{score}}",
+    "next": "Next",
+    "finish": "See my score",
+    "final": "{{score}} / {{total}} correct!",
+    "playAgain": "Play again",
+    "errors": {
+      "rate_limited": "Too many quizzes in a row. Wait a few seconds and try again.",
+      "no_results": "No questions available right now. Try another difficulty.",
+      "invalid_parameter": "The quiz could not be prepared. Try another difficulty.",
+      "timeout": "The question server is taking too long to answer.",
+      "network": "No connection to the question server. Check the internet connection.",
+      "bad_response": "The question server sent an unexpected answer. Try again later."
+    },
+    "questionsInEnglish": "Questions are in English."
+  },
+  "game": {
+    "title": "Level Up!",
+    "levelReached": "LEVEL {{level}} REACHED!",
+    "unlocked": "Unlocked",
+    "youDied": "YOU DIED",
+    "levelLost": "Level -1",
+    "rest": "Take a moment to rest...",
+    "levelRestored": "LEVEL RESTORED!",
+    "welcomeBack": "Welcome back, hero!"
   }
 }

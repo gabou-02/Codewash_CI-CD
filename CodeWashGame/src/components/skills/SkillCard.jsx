@@ -8,6 +8,7 @@ import React, {
 import ReactDOM from "react-dom";
 import { Mic, Plus, Minus } from "lucide-react";
 import SafeImage from "../ui/SafeImage";
+import { getBorderEffect } from "../ui/borderEffect";
 import MobWithAura from "../ui/MobWithAura";
 import ParentalVerificationModal from "../ui/ParentalVerificationModal";
 import {
@@ -208,26 +209,9 @@ const SkillCard = ({
     borderClass = "border-netherite";
   }
 
-  // Apply selected border effect if this is the center card
-  let appliedBorderEffect = "";
-  let borderStyle = {};
-  if (isCenter && selectedBorder) {
-    if (selectedBorder === "solid" || selectedBorder === "solid-picker") {
-      appliedBorderEffect = "";
-      // For 'solid', use locked yellow color; for 'solid-picker', use custom color
-      const effectiveColor =
-        selectedBorder === "solid" ? "#FFD700" : borderColor || "#FFD700";
-      borderStyle = {
-        borderColor: effectiveColor,
-        boxShadow: `0 0 20px ${effectiveColor}, 0 0 40px ${effectiveColor}`,
-      };
-    } else {
-      appliedBorderEffect = `border-effect-${selectedBorder}`;
-      if (selectedBorder === "gradient" || selectedBorder === "sparkle") {
-        borderStyle = { "--border-color": borderColor || "#FFD700" };
-      }
-    }
-  }
+  // Selected cosmetic border on the centre card, shared with TriviaCard.
+  const { className: appliedBorderEffect, style: borderStyle } =
+    getBorderEffect(isCenter, selectedBorder, borderColor);
 
   const skillThemeConfig = themeData.skills[config.id] || {};
   // A theme that genuinely renames a skill keeps its own wording, which is

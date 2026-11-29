@@ -263,5 +263,45 @@
   "profile": {
     "parent": "Parent ?",
     "proficiency": "Maîtrise des compétences"
+  },
+  "trivia": {
+    "name": "Culture G",
+    "game": "Arène du Quiz",
+    "action": "Jouer !",
+    "task": "Réponds à 10 questions de culture générale. Combien en auras-tu de justes ?",
+    "difficultyLabel": "Difficulté",
+    "difficulty": {
+      "easy": "Facile",
+      "medium": "Moyen",
+      "hard": "Difficile"
+    },
+    "close": "Retour",
+    "loading": "Chargement des questions...",
+    "retry": "Réessayer",
+    "progress": "Question {{current}}/{{total}}",
+    "score": "Score : {{score}}",
+    "next": "Suivante",
+    "finish": "Voir mon score",
+    "final": "{{score}} / {{total}} bonnes réponses !",
+    "playAgain": "Rejouer",
+    "errors": {
+      "rate_limited": "Trop de quiz d'affilée. Attends quelques secondes et réessaie.",
+      "no_results": "Aucune question disponible pour l'instant. Essaie une autre difficulté.",
+      "invalid_parameter": "Le quiz n'a pas pu être préparé. Essaie une autre difficulté.",
+      "timeout": "Le serveur de questions met trop de temps à répondre.",
+      "network": "Pas de connexion au serveur de questions. Vérifie la connexion internet.",
+      "bad_response": "Le serveur de questions a envoyé une réponse inattendue. Réessaie plus tard."
+    },
+    "questionsInEnglish": "Les questions sont en anglais."
+  },
+  "game": {
+    "title": "Level Up !",
+    "levelReached": "NIVEAU {{level}} ATTEINT !",
+    "unlocked": "Débloqué",
+    "youDied": "TU ES MORT",
+    "levelLost": "Niveau -1",
+    "rest": "Prends un moment pour te reposer...",
+    "levelRestored": "NIVEAU RESTAURÉ !",
+    "welcomeBack": "Te revoilà, héros !"
   }
 }

@@ -11,6 +11,16 @@ back to `docs/DEBT.md` and forward to the pull request that did it.
 
 ### Added
 
+- **Trivia game** (new game mission). A seventh card in the carousel, "Quiz
+  Arena": 10 multiple-choice questions from Open Trivia DB, easy, medium or
+  hard, with the score at the end. It follows the theme (logo, accent colour)
+  and the language (all interface text in `en.json` / `fr.json`). Every API
+  failure has its own message and a retry button. It is deliberately kept out
+  of saves and achievements, so no existing progress changes. See
+  `docs/adr/0003-trivia-outside-skills.md`; remaining debt D42 to D45.
+- **Characterization of the SkillCard callbacks** in `App.jsx` (D05/D06):
+  difficulty change, mic button and math answer, driven through the real UI.
+  They had never run under test.
 - **Bug reporting** (D24). The bug button opens a real form: description, steps,
   optional contact, the game's logs, save data and a screenshot attached
   automatically, plus up to 6 files from the player. Each report is posted to
@@ -75,6 +85,10 @@ back to `docs/DEBT.md` and forward to the pull request that did it.
 
 ### Changed
 
+- **Cosmetic border rule extracted from `SkillCard.jsx`** (D05) into
+  `src/components/ui/borderEffect.js`, a pure function held at 100 % coverage.
+  The trivia card uses the same rule, so it wears the border picked in
+  Cosmetics like the skill cards.
 - **The whole tree is Prettier-formatted.** One mechanical pass, no behaviour
   change. Verified by reformatting the pre-pass sources and diffing: only two
   files differed, both because an `eslint-disable-next-line` comment had to move
