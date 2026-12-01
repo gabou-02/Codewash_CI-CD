@@ -56,6 +56,12 @@ export default defineConfig({
           lines: 100,
           branches: 100,
         },
+        // Hit resolution extracted from the setSkills updater (D04).
+        "src/utils/hitOutcome.js": {
+          lines: 100,
+          branches: 100,
+          functions: 100,
+        },
         // Inherited, ratcheted as coverage grows, never lowered without a
         // debt item (see docs/DEBT.md).
         "src/utils/gameUtils.js": { lines: 80 },

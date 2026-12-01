@@ -124,7 +124,12 @@ Dated, so every claim of progress can be checked against a commit.
 - **D03 · Corrupted save = white screen** · `App.jsx:51` : JSON.parse without try/catch at
   startup, no error boundary. (hours, open)
 - **D04 · Double effects in dev** · `App.jsx:569` : sounds/badges/timers fired from inside a
-  state updater; StrictMode runs it twice. (week+, open)
+  state updater; StrictMode runs it twice. (week+, done: every updater in App.jsx is pure
+  now; hit resolution extracted to `src/utils/hitOutcome.js` (pure, 100 % covered), the
+  other call sites compute the next state before the setter and fire the effects from the
+  handler; the speech callbacks reach the handler through a latest-render ref instead of a
+  stale closure; regression tests mount the app under StrictMode in
+  `App.strictMode.test.jsx` and assert each sound/stat fires exactly once)
 - **D05 · Two god components** : App.jsx (one 361-line function) and SkillCard.jsx
   (complexity 107, 1100-char lines). Untestable. (week+, in progress: profile loading
   moved out with D02, App.jsx 1840 -> 1658 lines after Prettier)
