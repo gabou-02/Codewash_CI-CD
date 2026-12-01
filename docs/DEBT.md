@@ -116,6 +116,17 @@ Dated, so every claim of progress can be checked against a commit.
   now goes through `soundManager`, which gives one audio entry point and serves D06
   and D18. (hours, done: guarded by `assetPaths.test.js`, which reads the real
   `public/` tree and fails on any dangling path or re-nested folder)
+
+  Follow-up: the mob paths are built at runtime (`sounds/mob/<folder>/hurt.wav`),
+  so the literal scan could not see them, and Witch, Warden and Creaking named
+  folders that were never shipped: they fought in silence. They now borrow the
+  closest existing voice (illusionist, wither, ravager), the guard also checks
+  every folder `MOB_FOLDER_MAP` names, and a rejected `play()` logs a
+  `console.warn` in dev instead of vanishing into `.catch(() => {})`. Some mobs
+  still miss one file inside an existing folder (spider has no `hurt.wav`, the
+  ender dragon no `death.wav`); the warn now surfaces those, recording or
+  borrowing per file is left open.
+
 - **D02 · Profile switch corrupts data** · `App.jsx` `handleSwitchProfile` : stats and
   border cosmetics never reloaded, so both autosaves write the old player's stats and
   border into the new profile. (days, done: profile loading extracted to

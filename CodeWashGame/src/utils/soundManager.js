@@ -25,8 +25,11 @@ const UI_SOUNDS = {
   successful_hit: "assets/sounds/ui/successful_hit.wav",
 };
 
-// Mob name to folder name mapping (handles differences between display names and folder names)
-const MOB_FOLDER_MAP = {
+// Mob name to folder name mapping (handles differences between display names and folder names).
+// Exported so the asset guard (assetPaths.test.js) can check every folder it
+// names exists: these paths are built at runtime, so the literal scan cannot
+// see them (D01).
+export const MOB_FOLDER_MAP = {
   // Hostile mobs
   Zombie: "zombie",
   Creeper: "creeper",
@@ -44,16 +47,19 @@ const MOB_FOLDER_MAP = {
   Evoker: "evoker",
   Guardian: "guardian",
   "Magma Cube": "magmacube",
-  Witch: "witch",
+  // Witch, Warden and Creaking shipped no recordings at all, so they fought
+  // in silence (D01). Borrowing the closest existing voice beats silence,
+  // the same call D11 made for the missing card backs.
+  Witch: "illusionist",
   // Boss mobs
   "Ender Dragon": "enderdragon",
   Wither: "wither",
-  Warden: "warden",
+  Warden: "wither",
   // Miniboss mobs
   "Elder Guardian": "elderguardian",
   Ravager: "ravager",
   "Wither Skeleton": "wither_skeleton",
-  Creaking: "creaking",
+  Creaking: "ravager",
   // Friendly mobs
   Cat: "cat",
   Chicken: "chicken",
@@ -145,7 +151,9 @@ class BGMManager {
       });
     }
 
-    this.audio.play().catch(() => {});
+    this.audio
+      .play()
+      .catch(warnOnPlayFailure(this.tracks[this.currentTrackIndex]));
     this.isPlaying = true;
   }
 
@@ -154,7 +162,9 @@ class BGMManager {
     if (this.audio) {
       this.audio.src = this.tracks[this.currentTrackIndex];
       this.audio.volume = this.volume; // Ensure volume is set for new track
-      this.audio.play().catch(() => {});
+      this.audio
+        .play()
+        .catch(warnOnPlayFailure(this.tracks[this.currentTrackIndex]));
     }
   }
 
@@ -194,6 +204,18 @@ export const setSfxVolume = (vol) => {
 export const getSfxVolume = () => sfxVolume;
 
 /**
+ * Handler for a rejected play(). A bare `.catch(() => {})` is how the game
+ * stayed silent for weeks without a single error anywhere (D01): dev now gets
+ * told which path failed. Production stays quiet on purpose, browsers reject
+ * play() routinely under autoplay policies and that is not worth logging.
+ */
+const warnOnPlayFailure = (path) => (error) => {
+  if (import.meta.env.DEV) {
+    console.warn(`soundManager: could not play "${path}"`, error);
+  }
+};
+
+/**
  * Play a UI sound
  * @param {string} soundName - Name of the UI sound (click, death, fail, levelup, etc.)
  */
@@ -203,7 +225,7 @@ export const playUISound = (soundName) => {
 
   const audio = new Audio(path);
   audio.volume = sfxVolume;
-  audio.play().catch(() => {});
+  audio.play().catch(warnOnPlayFailure(path));
 };
 
 /**
@@ -271,9 +293,10 @@ export const playMobHurt = (mobName) => {
   if (!folder) return;
 
   // Use standardized naming (all files renamed to hurt.wav)
-  const audio = new Audio(`assets/sounds/mob/${folder}/hurt.wav`);
+  const path = `assets/sounds/mob/${folder}/hurt.wav`;
+  const audio = new Audio(path);
   audio.volume = sfxVolume;
-  audio.play().catch(() => {});
+  audio.play().catch(warnOnPlayFailure(path));
 };
 
 /**
@@ -285,9 +308,10 @@ export const playMobDeath = (mobName) => {
   if (!folder) return;
 
   // Use standardized naming (all files renamed to death.wav)
-  const audio = new Audio(`assets/sounds/mob/${folder}/death.wav`);
+  const path = `assets/sounds/mob/${folder}/death.wav`;
+  const audio = new Audio(path);
   audio.volume = sfxVolume;
-  audio.play().catch(() => {});
+  audio.play().catch(warnOnPlayFailure(path));
 };
 
 /**
@@ -299,9 +323,10 @@ export const playMobSay = (mobName) => {
   if (!folder) return;
 
   // Use standardized naming (all files renamed to say.wav)
-  const audio = new Audio(`assets/sounds/mob/${folder}/say.wav`);
+  const path = `assets/sounds/mob/${folder}/say.wav`;
+  const audio = new Audio(path);
   audio.volume = sfxVolume;
-  audio.play().catch(() => {});
+  audio.play().catch(warnOnPlayFailure(path));
 };
 
 // Export UI sound names for reference
