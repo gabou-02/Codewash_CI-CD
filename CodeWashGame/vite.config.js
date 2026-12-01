@@ -45,6 +45,17 @@ export default defineConfig({
           branches: 100,
           functions: 100,
         },
+        // Guarded localStorage reads and the root error boundary (D03).
+        "src/utils/safeStorage.js": {
+          lines: 100,
+          branches: 100,
+          functions: 100,
+        },
+        "src/components/ui/AppErrorBoundary.jsx": {
+          lines: 100,
+          branches: 100,
+          functions: 100,
+        },
         "src/constants/micStatus.js": {
           lines: 100,
           branches: 100,

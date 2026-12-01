@@ -84,6 +84,7 @@ import {
   loadCosmetics,
   loadProfile,
 } from "./profile/profileStorage";
+import { readJSON } from "./utils/safeStorage";
 import { MIC_STATUS } from "./constants/micStatus";
 import { resolveTheme } from "./theme/resolveTheme";
 import TriviaCard from "./trivia/TriviaCard";
@@ -112,14 +113,14 @@ const App = () => {
       : 1,
   );
   const [profileNames, setProfileNames] = useState(() =>
-    localStorage.getItem("heroProfileNames_v1")
-      ? JSON.parse(localStorage.getItem("heroProfileNames_v1"))
-      : { 1: "Player 1", 2: "Player 2", 3: "Player 3" },
+    readJSON("heroProfileNames_v1", {
+      1: "Player 1",
+      2: "Player 2",
+      3: "Player 3",
+    }),
   );
   const [parentStatus, setParentStatus] = useState(() =>
-    localStorage.getItem("heroParentStatus_v1")
-      ? JSON.parse(localStorage.getItem("heroParentStatus_v1"))
-      : { 1: false, 2: false, 3: false },
+    readJSON("heroParentStatus_v1", { 1: false, 2: false, 3: false }),
   );
   const [playerHealth, setPlayerHealth] = useState(10);
 
@@ -940,10 +941,11 @@ const App = () => {
     if (currentProfile === 1) localStorage.removeItem("heroSkills_v23");
 
     // Update parent status in localStorage directly
-    const currentParentStatus = localStorage.getItem("heroParentStatus_v1");
-    const parentStatusObj = currentParentStatus
-      ? JSON.parse(currentParentStatus)
-      : { 1: false, 2: false, 3: false };
+    const parentStatusObj = readJSON("heroParentStatus_v1", {
+      1: false,
+      2: false,
+      3: false,
+    });
     parentStatusObj[currentProfile] = false;
     localStorage.setItem(
       "heroParentStatus_v1",
@@ -951,10 +953,11 @@ const App = () => {
     );
 
     // Update profile name in localStorage directly
-    const currentProfileNames = localStorage.getItem("heroProfileNames_v1");
-    const profileNamesObj = currentProfileNames
-      ? JSON.parse(currentProfileNames)
-      : { 1: "Player 1", 2: "Player 2", 3: "Player 3" };
+    const profileNamesObj = readJSON("heroProfileNames_v1", {
+      1: "Player 1",
+      2: "Player 2",
+      3: "Player 3",
+    });
     profileNamesObj[currentProfile] = `Player ${currentProfile}`;
     localStorage.setItem(
       "heroProfileNames_v1",

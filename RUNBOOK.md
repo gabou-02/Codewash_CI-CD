@@ -14,13 +14,26 @@ Note it before you change anything; you will be asked.
 **Do not delete a save to "clean things up".** Progress is stored locally and
 there is no backup. The recovery steps below preserve it where possible.
 
+## Symptom: a "the game hit a problem" screen with two buttons
+
+The game crashed while drawing, but the safety net added for `D03` caught it.
+
+1. Press **Reload / Recharger** first. If the game comes back, play on and
+   send a bug report (the crash is already in the logs).
+2. If it crashes again, press **Reset saved data and reload**. This wipes the
+   saves on that machine, **except** the quarantined `.corrupt` entries
+   described below, which a developer can still try to recover.
+
 ## Symptom: the screen is blank or white
 
-The most likely cause, and a known bug (`D03` in `docs/DEBT.md`).
+This was the signature of a corrupted save (`D03` in `docs/DEBT.md`). Since
+the D03 fix, a corrupted entry no longer blanks the game: it is read with a
+safety net, the game starts on defaults, and the broken value is copied under
+the same name with a `.corrupt` suffix (for example
+`heroSkills_v23_p1.corrupt`). **Include the `.corrupt` entries in the bug
+report backup**, they are the child's progress.
 
-A corrupted save is read at startup without a safety net, and the whole screen
-fails to draw. One child's broken save blanks the game for everyone on that
-machine.
+A truly white screen therefore means something earlier than the game broke.
 
 **Fix, in order:**
 

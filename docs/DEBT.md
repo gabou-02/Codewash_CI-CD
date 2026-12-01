@@ -105,6 +105,7 @@ Dated, so every claim of progress can be checked against a commit.
 | 2026-11-27 | theme assets under test (D11)                        | 49.6 %           | 101 -> 133 tests; `SafeImage.jsx` 0 % -> 100 %                   |
 | 2026-11-27 | D02 fix + profile loading extracted, merged with D11 | 53.4 %           | 159 tests; `src/profile/` at 100 %; `App.jsx` 1840 -> 1658 lines |
 | 2026-11-28 | Bug reporting (D24)                                  | 64.5 %           | 280 tests; `src/bugReport/` at 100 %; global thresholds -> 64 %  |
+| 2026-12-01 | Corrupted-save fix (D03)                             | 77.0 %           | 430 tests; `safeStorage.js` and `AppErrorBoundary.jsx` at 100 %  |
 
 ## 3. Fix first (P1)
 
@@ -122,7 +123,13 @@ Dated, so every claim of progress can be checked against a commit.
   `src/profile/profileStorage.js` under characterization tests, switch now reloads
   everything through `loadProfile`; regression test `App.profileSwitch.test.jsx`)
 - **D03 · Corrupted save = white screen** · `App.jsx:51` : JSON.parse without try/catch at
-  startup, no error boundary. (hours, open)
+  startup, no error boundary. (hours, done: the four unguarded reads in App.jsx go
+  through `src/utils/safeStorage.js`, which returns the fallback on missing or
+  corrupt data and keeps the broken raw value under `<key>.corrupt` for manual
+  recovery; `AppErrorBoundary` wraps the app in `main.jsx` and turns any remaining
+  render crash into a recovery screen whose reset button spares the quarantined
+  keys. Pinned by `App.corruptedSave.test.jsx`, which boots the app on corrupted
+  entries for every key read at startup)
 - **D04 · Double effects in dev** · `App.jsx:569` : sounds/badges/timers fired from inside a
   state updater; StrictMode runs it twice. (week+, open)
 - **D05 · Two god components** : App.jsx (one 361-line function) and SkillCard.jsx
